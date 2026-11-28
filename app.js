@@ -328,7 +328,7 @@
   }
 
   function close() {
-    if (location.hash) history.pushState({}, "", location.pathname + location.search);
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
     if (dialog.open) dialog.close();
     state.id = null;
     state.compare = null;
