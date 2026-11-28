@@ -744,14 +744,10 @@ main { display: block; }
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-#sala::backdrop { background: color-mix(in srgb, var(--tx) 45%, transparent); }
-#sala[open] { animation: sala-in 0.2s ease-out; }
-@keyframes sala-in { from { opacity: 0; transform: translateY(6px); } }
+/* La ficha ocupa toda la ventana: el backdrop solo debe igualar el fondo.
+   Si se tiñe o se anima la opacidad del diálogo, el velo se ve como un flash. */
+#sala::backdrop { background: var(--bg); }
 #sala:focus { outline: none; }
-
-@media (prefers-reduced-motion: reduce) {
-  #sala[open] { animation: none; }
-}
 
 .sala-bar {
   position: sticky;

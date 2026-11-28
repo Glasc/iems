@@ -225,7 +225,7 @@ Protocol: one section head (heading left, note right), four numbered steps in a 
 
 ## Elevation & Depth
 
-The system is flat. Depth comes from tonal row highlights (`paper-deep`/`night-panel`), 1px hairlines and the ink rule that frames a plot. No box-shadows, no glass, no gradients, no glow, no rounded dashboard cards. The single exception is the dialog backdrop, which is the ink at 45% behind a full-screen surface.
+The system is flat. Depth comes from tonal row highlights (`paper-deep`/`night-panel`), 1px hairlines and the ink rule that frames a plot. No box-shadows, no glass, no gradients, no glow, no rounded dashboard cards. The ficha always covers the viewport, so its backdrop is the page background and the dialog opens without an opacity or transform animation: tinting the backdrop or fading the surface produces a full-screen flash between themes.
 
 ## Shapes
 

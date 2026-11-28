@@ -692,7 +692,7 @@
   /* ————— boot ————— */
 
   async function boot() {
-    const v = "20261128c";
+    const v = "20261128d";
     const [c, d] = await Promise.all([
       fetch(`data/collection.json?v=${v}`).then((r) => {
         if (!r.ok) throw new Error("collection " + r.status);
