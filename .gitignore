@@ -1,0 +1,11 @@
+# dev helpers and screenshots (not part of the site)
+scripts/*.png
+scripts/_probe*.mjs
+scripts/_stats*.mjs
+scripts/serve.mjs
+scripts/shot.mjs
+scripts/qa.mjs
+
+.DS_Store
+Thumbs.db
+node_modules/
