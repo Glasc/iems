@@ -294,7 +294,6 @@
   }
 
   function renderSala(item) {
-    const model = curves.models.find((m) => m.id === item.id);
     if (state.target && item.group !== "in-ear") state.target = null;
     if (!state.target) state.target = item.target;
     body.innerHTML = `<div class="chart-holder"></div>` + meta(item);
@@ -329,19 +328,16 @@
   }
 
   function close() {
+    if (location.hash) history.pushState({}, "", location.pathname + location.search);
     if (dialog.open) dialog.close();
     state.id = null;
     state.compare = null;
     state.target = null;
     document.title = "Colección de IEMs · curvas y sonido";
-    if (location.hash) history.pushState({}, "", location.pathname + location.search);
   }
 
   $("#sala-close").addEventListener("click", close);
   $("#sala-home").addEventListener("click", (e) => { e.preventDefault(); close(); });
-  dialog.addEventListener("close", () => {
-    if (location.hash) history.pushState({}, "", location.pathname + location.search);
-  });
   dialog.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
 
   function step(dir) {
@@ -358,7 +354,13 @@
   window.addEventListener("popstate", () => {
     const id = location.hash.slice(1);
     if (id && byId.has(id)) open(id);
-    else if (dialog.open) dialog.close();
+    else if (dialog.open) {
+      dialog.close();
+      state.id = null;
+      state.compare = null;
+      state.target = null;
+      document.title = "Colección de IEMs · curvas y sonido";
+    }
   });
 
   let resizeTimer;
@@ -373,6 +375,7 @@
 
   document.addEventListener("keydown", (e) => {
     if (!dialog.open) return;
+    if (e.target.closest("select, input, textarea")) return;
     if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
     if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
   });
