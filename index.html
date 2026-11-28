@@ -1,112 +1,137 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Colección de IEMs · curvas y sonido</title>
 <meta name="description" content="Mi colección de IEMs y auriculares: la curva de respuesta medida contra Harman y una descripción de cómo suena cada uno.">
 <meta property="og:title" content="Colección de IEMs">
-<meta property="og:description" content="Curvas medidas contra Harman y una descripción honesta de cómo suena cada uno. Diez objetos, diez retratos de frecuencia.">
+<meta property="og:description" content="Diez curvas medidas contra Harman y una descripción honesta de cómo suena cada uno.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://iems.cesarfunes.com/">
 <meta property="og:locale" content="es_ES">
 <meta name="twitter:card" content="summary">
 <meta name="author" content="César Funes">
-<meta name="theme-color" content="#f4ece3">
+<meta name="theme-color" content="#F2F0E5">
+<script>
+  (() => {
+    var t = "light";
+    try {
+      var saved = localStorage.getItem("iems-theme");
+      t = saved === "dark" || saved === "light"
+        ? saved
+        : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    } catch (e) {}
+    document.documentElement.dataset.theme = t;
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute("content", t === "dark" ? "#100F0F" : "#F2F0E5");
+  })();
+</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="assets/fonts/cormorant-garamond-300.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/karla-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css">
+<link rel="preload" href="assets/fonts/hanken-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/spline-sans-mono-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=20261128">
 </head>
 <body>
 <a class="skip" href="#coleccion">Saltar a la colección</a>
 
-<header class="hero">
-  <div class="washes" aria-hidden="true">
-    <span class="wash wash-a"></span>
-    <span class="wash wash-b"></span>
-    <span class="wash wash-c"></span>
-  </div>
-  <svg class="constellation" viewBox="0 0 640 420" aria-hidden="true" focusable="false">
-    <g stroke="#c4b7a9" stroke-width="0.7" fill="none" opacity="0.85">
-      <path d="M84 96 L168 62 L242 118 L206 196 L118 178 Z"/>
-      <path d="M242 118 L330 86 L392 148 L356 226 L268 214 L206 196"/>
-      <path d="M392 148 L470 120 L536 178 L508 258 L414 268 L356 226"/>
-      <path d="M118 178 L108 262 L186 300 L268 282 L268 214"/>
-      <path d="M268 282 L330 344 L414 328 L414 268"/>
-      <path d="M168 62 L206 22 M330 86 L342 30 M470 120 L498 56 M536 178 L590 166"/>
-    </g>
-    <g fill="#a3907f">
-      <circle cx="84" cy="96" r="2.2"/><circle cx="168" cy="62" r="1.6"/><circle cx="242" cy="118" r="2.6"/>
-      <circle cx="206" cy="196" r="1.5"/><circle cx="118" cy="178" r="2"/><circle cx="330" cy="86" r="1.7"/>
-      <circle cx="392" cy="148" r="2.4"/><circle cx="356" cy="226" r="1.5"/><circle cx="268" cy="214" r="2"/>
-      <circle cx="470" cy="120" r="1.6"/><circle cx="536" cy="178" r="2.3"/><circle cx="508" cy="258" r="1.5"/>
-      <circle cx="414" cy="268" r="2"/><circle cx="108" cy="262" r="1.6"/><circle cx="186" cy="300" r="1.8"/>
-      <circle cx="268" cy="282" r="2.2"/><circle cx="330" cy="344" r="1.5"/><circle cx="414" cy="328" r="1.7"/>
-    </g>
-  </svg>
-
-  <div class="hero-inner">
-    <h1>Colección<br><span>de IEMs</span></h1>
-    <p class="lede">Diez objetos que uso para escuchar música, retratados por su propia curva de respuesta y comparados con Harman. Sin ranking y sin adjetivos de folleto: lo que la medición muestra, contado en una respiración.</p>
-    <a class="arrow-link" href="#metodo">
-      Cómo leer las curvas
-      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v11M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </a>
-  </div>
-  <p class="hero-foot">8 in-ear · 2 over-ear · 20 Hz – 20 kHz</p>
+<header class="topbar">
+  <a class="wordmark" href="#top" aria-label="César Funes, colección de IEMs">cesar<span>/</span>iems</a>
+  <p class="topbar-note mono">8 in-ear · 2 over-ear</p>
+  <nav class="topbar-nav" aria-label="Navegación">
+    <a href="#metodo">Protocolo</a>
+    <button id="theme" class="theme" type="button" aria-label="Cambiar a tema oscuro" aria-pressed="false" title="Cambiar de tema">
+      <svg class="icon icon-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.8 12.4A6.4 6.4 0 0 1 7.6 4.2 6.5 6.5 0 1 0 15.8 12.4Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+      <svg class="icon icon-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 2.2v1.8M10 16v1.8M2.2 10H4M16 10h1.8M4.5 4.5l1.3 1.3M14.2 14.2l1.3 1.3M15.5 4.5l-1.3 1.3M5.8 14.2l-1.3 1.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+  </nav>
 </header>
 
-<main id="coleccion">
-  <section class="group" aria-labelledby="g-in">
-    <div class="group-head">
-      <h2 id="g-in">En la oreja</h2>
-      <p>Ocho in-ear, todos medidos en un clon de IEC 711.</p>
-    </div>
-    <div class="gallery" id="gallery-in-ear"></div>
+<main id="top">
+  <section class="intro" aria-labelledby="intro-title">
+    <p class="eyebrow">César Funes · colección 2026</p>
+    <h1 id="intro-title">Diez curvas.<br><span>Diez formas de escuchar.</span></h1>
+    <p class="lede">La misma prueba para todos: respuesta en frecuencia medida contra Harman. Sin ranking y sin adjetivos de folleto. La línea sólida es el auricular; la punteada, la referencia. Todo lo demás es lo que se ve.</p>
+    <a class="cue" href="#coleccion">Bajar a la colección <span aria-hidden="true">↓</span></a>
   </section>
 
-  <section class="group" aria-labelledby="g-over">
-    <div class="group-head">
-      <h2 id="g-over">Alrededor de la cabeza</h2>
-      <p>Dos cerrados, comparados contra Harman over-ear 2018. No se mezclan con los in-ear: el rig y el target son otros.</p>
-    </div>
-    <div class="gallery" id="gallery-over-ear"></div>
-  </section>
-
-  <section class="method" id="metodo" aria-labelledby="metodo-title">
-    <h2 id="metodo-title">Cómo leer las curvas</h2>
-    <div class="method-grid">
-      <div class="method-copy">
-        <p class="method-lede">La línea sólida es el auricular; la punteada, el target. Cuanto más cerca se mantienen, más neutro es el sonido frente a esa referencia. Los picos estrechos suelen ser resonancias del conducto, no defectos dramáticos.</p>
-        <p>Todo está normalizado a 1 kHz: ese punto es el cero de cada curva. El eje horizontal es logarítmico, de 20 Hz a 20 kHz, y el vertical cubre ±15 dB. Las mediciones se suavizan a 1/12 de octava para poder leer la tendencia sin perder los picos.</p>
-        <p>Los in-ear se comparan con <strong>Harman IE 2019</strong>, el target más usado del mundillo (con la opción de ver el <strong>Super 22</strong>). Los over-ear se comparan con <strong>Harman OE 2018</strong> en su propia medición: mezclar ambos sería comparar manzanas con curvas.</p>
-        <p class="method-note">Las láminas no son fotos de producto: cada una es un retrato abstracto trazado con la curva medida del modelo. La forma de la línea, el color del lavado y su número son su identidad.</p>
+  <section class="atlas" id="coleccion" aria-label="Colección de IEMs y auriculares">
+    <div class="index">
+      <div class="index-head mono" aria-hidden="true">
+        <span>N°</span><span></span><span>Pieza</span><span>Curva</span><span>RMS</span><span></span>
       </div>
-      <dl class="method-facts">
-        <div><dt>Mediciones</dt><dd>Squiglink (clon IEC 711), oratory1990 y Rtings.</dd></div>
-        <div><dt>Suavizado</dt><dd>1/12 de octava, 200 puntos logarítmicos.</dd></div>
-        <div><dt>Normalización</dt><dd>1 kHz = 0 dB, curva y target por igual.</dd></div>
-        <div><dt>Desvío medio</dt><dd>RMS de 100 Hz a 10 kHz frente al target.</dd></div>
-        <div><dt>Salvedades</dt><dd>KZ Gale medido con cable stock; Space Travel en modo Reference; Wan'er en edición Amethyst Dragon.</dd></div>
-      </dl>
+      <div id="index-in-ear"></div>
+      <div id="index-over-ear"></div>
     </div>
+    <aside class="stage" id="stage" aria-label="Vista de la pieza seleccionada">
+      <p class="stage-load mono">Cargando curvas…</p>
+    </aside>
+  </section>
+
+  <section class="protocol" id="metodo" aria-labelledby="protocolo-title">
+    <div class="section-head">
+      <p class="eyebrow">Protocolo</p>
+      <h2 id="protocolo-title">Cómo leer las curvas</h2>
+      <p>Una medición no dice si algo suena “bien”. Dice cuánto se aparta de una referencia y en qué zona. Aquí está el método, en cuatro pasos.</p>
+    </div>
+
+    <div class="protocol-grid">
+      <article class="step">
+        <p class="step-num mono">01</p>
+        <h3>Normalización</h3>
+        <p>Todo se ancla a 1&nbsp;kHz: ese punto es el cero de la curva y del target. Así se comparan formas, no volúmenes.</p>
+      </article>
+      <article class="step">
+        <p class="step-num mono">02</p>
+        <h3>Suavizado</h3>
+        <p>1/12 de octava, 200 puntos logarítmicos de 20&nbsp;Hz a 20&nbsp;kHz. Se conserva la tendencia y se calman los picos estrechos de resonancia.</p>
+      </article>
+      <article class="step">
+        <p class="step-num mono">03</p>
+        <h3>Referencias</h3>
+        <p>In-ear: Harman IE 2019, con Super 22 como alternativa. Over-ear: Harman OE 2018 en su propio rig. Nunca se mezclan.</p>
+      </article>
+      <article class="step">
+        <p class="step-num mono">04</p>
+        <h3>Desvío</h3>
+        <p>RMS entre 100&nbsp;Hz y 10&nbsp;kHz. Resume cuánto se aparta una pieza del target, sin dictaminar si eso es bueno o malo.</p>
+      </article>
+    </div>
+
+    <figure class="diagram">
+      <div id="diagram" class="diagram-plot"></div>
+      <figcaption>
+        <span class="mono">Ejemplo real · Kiwi Ears Cadenza II</span>
+        <span class="diagram-legend">
+          <span><i class="solid"></i>medida</span>
+          <span><i class="dashed"></i>target</span>
+          <span><i class="zero"></i>1 kHz = 0 dB</span>
+        </span>
+      </figcaption>
+    </figure>
   </section>
 </main>
 
 <footer class="site-foot">
-  <p>Mediciones públicas, curadas a mano. <span class="foot-sep">·</span> César Funes, 2026</p>
-  <p class="foot-src"><a href="https://squig.link/">Squiglink</a> <a href="https://github.com/jaakkopasanen/AutoEq">AutoEq</a> <a href="https://www.rtings.com/headphones">Rtings</a></p>
+  <p>Mediciones públicas, curadas a mano. <span aria-hidden="true">·</span> César Funes, 2026</p>
+  <p class="foot-src">
+    <a href="https://squig.link/">Squiglink</a>
+    <a href="https://github.com/jaakkopasanen/AutoEq">AutoEq</a>
+    <a href="https://www.rtings.com/headphones">Rtings</a>
+    <a href="https://stephango.com/flexoki">Flexoki</a>
+  </p>
 </footer>
 
 <dialog id="sala" tabindex="-1" aria-labelledby="sala-title">
   <div class="sala-bar">
-    <a class="sala-brand" href="#" id="sala-home">Colección</a>
+    <a class="sala-brand" href="#" id="sala-home"><span aria-hidden="true">←</span> Colección</a>
     <div class="sala-nav">
       <button type="button" id="sala-prev" aria-label="Pieza anterior">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Anterior</span>
       </button>
       <button type="button" id="sala-next" aria-label="Pieza siguiente">
+        <span>Siguiente</span>
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
       <button type="button" class="sala-close" id="sala-close">
@@ -119,6 +144,6 @@
 </dialog>
 
 <noscript><p class="noscript">Esta página dibuja las curvas con JavaScript. Actívalo para ver la colección completa.</p></noscript>
-<script src="app.js"></script>
+<script src="app.js?v=20261128"></script>
 </body>
 </html>

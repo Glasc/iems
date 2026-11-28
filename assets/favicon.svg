@@ -1,5 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" fill="#f4ece3"/>
-  <circle cx="32" cy="32" r="21" fill="none" stroke="#c98e94" stroke-width="1.5" opacity="0.55"/>
-  <path d="M10 40c6 0 7-14 13-14s7 20 13 20 7-24 13-24 4 8 5 8" fill="none" stroke="#332f3a" stroke-width="2" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .bg { fill: #F2F0E5; }
+    .curve { stroke: #205EA6; }
+    .target { stroke: #B7B5AC; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #100F0F; }
+      .curve { stroke: #4385BE; }
+      .target { stroke: #575653; }
+    }
+  </style>
+  <rect class="bg" width="32" height="32" rx="6"/>
+  <path class="target" d="M4 20 10 16 16 13 22 15 28 11" fill="none" stroke-width="1" stroke-dasharray="2 2"/>
+  <path class="curve" d="M4 23 10 18 16 12 22 17 28 10" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

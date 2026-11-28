@@ -1,12 +1,23 @@
 # Colección de IEMs
 
-Sitio estático de una página: cada IEM de la colección aparece con su curva de respuesta en frecuencia medida contra un target (Harman IE 2019 por defecto), una descripción de su sonido derivada de la medición y una lámina abstracta generada con esa misma curva.
+Sitio estático de una página: un banco de pruebas para diez IEM y auriculares. Un índice con las diez piezas y una gráfica viva; al abrir una ficha, la curva de respuesta medida contra Harman, el desvío por bandas y una descripción de cómo suena.
 
-- `index.html`, `styles.css`, `app.js` — el sitio (sin build, sin dependencias).
-- `data/curves.json` — curvas normalizadas a 1 kHz, suavizadas a 1/12 de octava (200 puntos, 20 Hz–20 kHz).
-- `data/collection.json` — fichas, textos, colores y procedencia de cada medición.
+## Qué hay
+
+- **Atlas**: las diez piezas en una lista comparativa (sparkline + RMS) y una gráfica grande que sigue la pieza activa.
+- **Ficha**: gráfica interactiva, vista **Curva / Desvío**, selector de target (Harman IE 2019 / Super 22 en in-ear), comparador A/B por chips y lectura de Hz/dB con el cursor.
+- **Protocolo**: normalización, suavizado, referencias y desvío, con un ejemplo real.
+- **Tema**: Flexoki light/dark, por defecto el del sistema; el toggle recuerda la elección.
+
+Sin build, sin dependencias, sin analítica.
+
+## Archivos
+
+- `index.html`, `styles.css`, `app.js` — el sitio.
+- `data/curves.json` — curvas normalizadas a 1 kHz, suavizadas a 1/12 de octava (200 puntos, 20 Hz–20 kHz) y targets.
+- `data/collection.json` — fichas, textos, acentos y procedencia de cada medición.
 - `scripts/fetch-data.mjs` — reconstruye `data/curves.json` desde Squiglink, AutoEQ (oratory1990) y Rtings.
-- `scripts/_fonts.mjs` — descarga las fuentes (Cormorant Garamond y Karla, OFL) desde Google Fonts.
+- `scripts/_fonts.mjs` — descarga las fuentes variables (Hanken Grotesk y Spline Sans Mono, OFL) desde Google Fonts.
 
 ## Datos
 
@@ -31,4 +42,4 @@ npx serve .                   # o cualquier servidor estático
 
 ## Créditos
 
-Mediciones: sus autores (ver cada ficha). Targets: Harman IE 2019 y Harman OE 2018. Fuentes: Cormorant Garamond y Karla (SIL Open Font License).
+Mediciones: sus autores (ver cada ficha). Targets: Harman IE 2019 y Harman OE 2018. Paleta: [Flexoki](https://stephango.com/flexoki). Fuentes: Hanken Grotesk y Spline Sans Mono (SIL Open Font License).

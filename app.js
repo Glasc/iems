@@ -1,206 +1,211 @@
 (() => {
   "use strict";
 
-  let W = 820, H = 460;
-  let PAD = { l: 48, r: 20, t: 24, b: 38 };
-
-  function fit(width) {
-    W = Math.max(300, Math.min(940, Math.round(width || 820)));
-    H = Math.round(Math.min(470, Math.max(270, W * 0.58)));
-    PAD = W < 520 ? { l: 34, r: 10, t: 16, b: 28 } : { l: 48, r: 20, t: 24, b: 38 };
-  }
-  const Y_MIN = -15, Y_MAX = 12;
-  const F_MIN = 20, F_MAX = 20000;
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const coarse = window.matchMedia("(pointer: coarse)").matches;
-  const HINT = coarse ? "Toca la curva para leerla" : "Pasa el cursor por la curva";
+  const F_MIN = 20;
+  const F_MAX = 20000;
+  const Y_MIN = -15;
+  const Y_MAX = 12;
+  const D_MIN = -12;
+  const D_MAX = 12;
+  const X_TICKS = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
+  const Y_TICKS = [-12, -6, 0, 6, 12];
+  const GROUP_META = {
+    "in-ear": { label: "In-ear", note: "clon IEC 711" },
+    "over-ear": { label: "Over-ear", note: "Harman OE 2018" },
+  };
 
   const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const fmt = (v) => `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(1)}`;
+  const pad2 = (n) => String(n).padStart(2, "0");
+  const accent = (name) => `var(--c-${name})`;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const coarse = window.matchMedia("(pointer: coarse)").matches;
+  const hintText = () => (coarse || window.innerWidth < 640 ? "Toca la curva para leerla" : "Pasa el cursor por la curva");
 
   const dialog = $("#sala");
   const body = $("#sala-body");
-  const galleries = {
-    "in-ear": $("#gallery-in-ear"),
-    "over-ear": $("#gallery-over-ear"),
-  };
+  const stage = $("#stage");
 
   let collection = null;
   let curves = null;
   let byId = new Map();
   let groups = new Map();
+  let plotSeq = 0;
 
-  const state = { id: null, target: null, compare: null };
+  const state = { active: null, id: null, target: null, compare: null, mode: "curve" };
 
-  const x = (f) => PAD.l + (Math.log10(f) - Math.log10(F_MIN)) / (Math.log10(F_MAX) - Math.log10(F_MIN)) * (W - PAD.l - PAD.r);
-  const y = (db) => PAD.t + (Y_MAX - db) / (Y_MAX - Y_MIN) * (H - PAD.t - PAD.b);
+  const modelOf = (item) => curves.models.find((m) => m.id === item.id);
+  const targetKeyFor = (item) => {
+    if (item.group === "in-ear" && state.target && curves.targets[state.target]) return state.target;
+    return item.target;
+  };
+  const targetFor = (item) => curves.targets[targetKeyFor(item)];
 
-  function path(points) {
+  /* ————— plot engine ————— */
+
+  function boundsFor(o) {
+    if (o.mode === "delta") return [D_MIN, D_MAX];
+    if (o.autoY) {
+      const vals = [...o.model.points, ...o.target.points].map((p) => clamp(p[1], -14, 12));
+      let lo = Math.min(...vals);
+      let hi = Math.max(...vals);
+      const mid = (lo + hi) / 2;
+      const span = Math.max(10, hi - lo + 2);
+      return [mid - span / 2, mid + span / 2];
+    }
+    return [Y_MIN, Y_MAX];
+  }
+
+  function geomFor(o) {
+    const width = Math.max(60, Math.round(o.width || 600));
+    const height = Math.round(o.height || clamp(width * (o.ratio || 0.5), 180, 430));
+    const pad = o.pad || (width < 520 ? { l: 34, r: 10, t: 12, b: 26 } : { l: 44, r: 16, t: 16, b: 30 });
+    const [lo, hi] = boundsFor(o);
+    const x = (f) => pad.l + (Math.log10(f) - Math.log10(F_MIN)) / (Math.log10(F_MAX) - Math.log10(F_MIN)) * (width - pad.l - pad.r);
+    const y = (db) => pad.t + (hi - db) / (hi - lo) * (height - pad.t - pad.b);
+    return { width, height, pad, lo, hi, x, y };
+  }
+
+  function pathOf(points, x, y) {
     return points.map(([f, db], i) => `${i ? "L" : "M"}${x(f).toFixed(1)} ${y(db).toFixed(1)}`).join(" ");
   }
 
-  function plateSvg(item, curve, target) {
-    // A cropped, painterly version of the same curve used inside the plate.
-    // Each plate auto-scales to its own curve so the shape fills the frame.
-    const w = 100, h = 100;
-    const px = (f) => (Math.log10(f) - Math.log10(F_MIN)) / (Math.log10(F_MAX) - Math.log10(F_MIN)) * w;
-    const pts = [...curve, ...target].filter(([f]) => f <= 16000);
-    let lo = Math.min(...pts.map((p) => p[1]));
-    let hi = Math.max(...pts.map((p) => p[1]));
-    lo -= 2.5;
-    hi += 2.5;
-    if (hi - lo < 14) { const mid = (hi + lo) / 2; lo = mid - 7; hi = mid + 7; }
-    const py = (db) => (hi - db) / (hi - lo) * h;
-    const d = (pts) => pts.map(([f, db], i) => `${i ? "L" : "M"}${px(f).toFixed(2)} ${py(db).toFixed(2)}`).join(" ");
-    const uid = item.id.replace(/[^a-z0-9]/gi, "");
-    return `
-      <svg class="plate-curve" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        <defs>
-          <linearGradient id="fade-${uid}" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0.72" stop-color="#fff"/>
-            <stop offset="1" stop-color="#fff" stop-opacity="0"/>
-          </linearGradient>
-          <mask id="mask-${uid}"><rect width="${w}" height="${h}" fill="url(#fade-${uid})"/></mask>
-        </defs>
-        <g mask="url(#mask-${uid})">
-          <path class="curve-wash" d="${d(curve)}" stroke="${item.ink}" stroke-width="13" opacity="0.12" fill="none" vector-effect="non-scaling-stroke"/>
-          <path class="curve" d="${d(curve)}"/>
-          <path class="target" d="${d(target)}"/>
-        </g>
-      </svg>`;
+  function areaOf(curve, base, x, y) {
+    const top = pathOf(curve, x, y);
+    const bottom = [...base].reverse().map(([f, db]) => `L${x(f).toFixed(1)} ${y(db).toFixed(1)}`).join(" ");
+    return `${top} ${bottom} Z`;
   }
 
-  function renderPlate(item, index) {
-    const curve = curves.models.find((m) => m.id === item.id);
-    const target = curves.targets[item.target];
-    const el = document.createElement("button");
-    el.type = "button";
-    el.className = "plate";
-    el.style.setProperty("--ink", item.ink);
-    el.style.setProperty("--w", item.wash);
-    el.dataset.id = item.id;
-    el.setAttribute("aria-label", `${item.brand} ${item.name}. Abrir curva y descripción.`);
-    el.innerHTML = `
-      <span class="plate-frame">
-        <span class="plate-index">${String(index + 1).padStart(2, "0")}</span>
-        ${plateSvg(item, curve.points, target.points)}
-      </span>
-      <span class="plate-text">
-        <span class="plate-brand">${item.brand}</span>
-        <span class="plate-name">${item.name}</span>
-        <span class="plate-sig">${item.signature}</span>
-      </span>`;
-    el.addEventListener("click", () => open(item.id, true));
-    return el;
+  function tickLabel(f) {
+    return f >= 1000 ? `${f / 1000}k` : String(f);
   }
 
-  function render() {
-    for (const group of collection.groups) {
-      const items = collection.items.filter((i) => i.group === group.id);
-      groups.set(group.id, items);
-      const wrap = galleries[group.id];
-      items.forEach((item, i) => wrap.appendChild(renderPlate(item, i)));
+  function hzLabel(f) {
+    if (f >= 1000) return `${(f / 1000).toFixed(f >= 10000 ? 1 : 2)} kHz`;
+    return `${Math.round(f)} Hz`;
+  }
+
+  function plotSVG(o) {
+    const g = geomFor(o);
+    const { width, height, pad, lo, hi, x, y } = g;
+    const mode = o.mode || "curve";
+    const targetPts = mode === "delta" ? o.model.points.map(([f]) => [f, 0]) : o.target.points;
+    const primary = mode === "delta"
+      ? o.model.points.map(([f, db], i) => [f, db - o.target.points[i][1]])
+      : o.model.points;
+    const second = o.second
+      ? (mode === "delta"
+        ? o.second.points.map(([f, db], i) => [f, db - o.target.points[i][1]])
+        : o.second.points)
+      : null;
+
+    const uid = `clip${++plotSeq}`;
+    const axes = o.axes !== false;
+    const animate = Boolean(o.animate) && !reduce.matches;
+    const labels = new Set(width < 520 ? [20, 1000, 20000] : [20, 100, 1000, 10000, 20000]);
+
+    let grid = "";
+    let ticks = "";
+    if (axes) {
+      grid = Y_TICKS.map((db) => `
+        <line x1="${pad.l}" x2="${width - pad.r}" y1="${y(db).toFixed(1)}" y2="${y(db).toFixed(1)}" class="${db === 0 ? "zero" : ""}"/>`).join("");
+      grid += X_TICKS.map((f) => `
+        <line x1="${x(f).toFixed(1)}" x2="${x(f).toFixed(1)}" y1="${pad.t}" y2="${height - pad.b}"/>`).join("");
+      ticks = Y_TICKS.map((db) => `
+        <text class="plot-tick y" x="${pad.l - 8}" y="${(y(db) + 3.2).toFixed(1)}">${db > 0 ? "+" : ""}${db}</text>`).join("");
+      ticks += X_TICKS.filter((f) => labels.has(f)).map((f) => `
+        <text class="plot-tick" x="${x(f).toFixed(1)}" y="${height - pad.b + 16}" text-anchor="${f === F_MIN ? "start" : f === F_MAX ? "end" : "middle"}">${tickLabel(f)}</text>`).join("");
+    } else {
+      grid = lo <= 0 && hi >= 0 ? `<line class="plot-zero" x1="${pad.l}" x2="${width - pad.r}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}"/>` : "";
     }
-  }
 
-  /* ————— chart ————— */
+    const ghosts = mode === "delta" ? "" : (o.ghosts || []).map((pts) => {
+      return `<path class="plot-ghost" d="${pathOf(pts, x, y)}"/>`;
+    }).join("");
 
-  const X_TICKS = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
-  const Y_TICKS = [-12, -6, 0, 6, 12];
+    const fill = o.fill === false ? "" : `
+      <path class="plot-area${animate ? " anim" : ""}" d="${areaOf(primary, targetPts, x, y)}" fill="${accent(o.accent)}"/>`;
+    const secondLine = second
+      ? `<path class="plot-second" d="${pathOf(second, x, y)}" style="stroke:${accent(o.secondAccent)}"/>`
+      : "";
+    const drawStyle = `stroke:${accent(o.accent)}`;
 
-  function label(f) {
-    if (f >= 1000) return `${f / 1000}k`;
-    return String(f);
-  }
-
-  function chart(item) {
-    const model = curves.models.find((m) => m.id === item.id);
-    const tKey = state.target || item.target;
-    const target = curves.targets[tKey];
-    const second = state.compare ? curves.models.find((m) => m.id === state.compare) : null;
-    const secondItem = second ? byId.get(second.id) : null;
-    const labels = W < 520 ? new Set([20, 100, 1000, 20000]) : new Set([20, 100, 1000, 10000, 20000]);
-
-    const uid = "clip" + item.id.replace(/[^a-z0-9]/gi, "");
-    const grid = Y_TICKS.map((db) => `
-      <line x1="${PAD.l}" x2="${W - PAD.r}" y1="${y(db)}" y2="${y(db)}" class="${db === 0 ? "zero" : ""}"/>
-      <text class="chart-tick y" x="${PAD.l - 10}" y="${y(db) + 3.5}">${db > 0 ? "+" : ""}${db}</text>`).join("");
-
-    const xg = X_TICKS.map((f) => `
-      <line x1="${x(f)}" x2="${x(f)}" y1="${PAD.t}" y2="${H - PAD.b}"/>`).join("");
-    const xl = X_TICKS.filter((f) => labels.has(f)).map((f) => `
-      <text class="chart-tick" x="${x(f)}" y="${H - PAD.b + 18}" text-anchor="${f === F_MIN ? "start" : f === F_MAX ? "end" : "middle"}">${label(f)}${f === F_MAX ? "" : ""}</text>`).join("");
-
-    const curvePath = path(model.points);
-    const targetPath = path(target.points);
-
-    const svg = `
-      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Curva de respuesta de ${item.brand} ${item.name} frente a ${target.label}">
-        <defs><clipPath id="${uid}"><rect x="${PAD.l}" y="${PAD.t}" width="${W - PAD.l - PAD.r}" height="${H - PAD.t - PAD.b}"/></clipPath></defs>
-        <g class="chart-grid">${grid}${xg}</g>
-        ${xl}
+    return `
+      <svg class="plot" viewBox="0 0 ${width} ${height}" role="img" aria-label="${o.aria || "Respuesta en frecuencia frente al target"}">
+        <defs><clipPath id="${uid}"><rect x="${pad.l}" y="${pad.t}" width="${width - pad.l - pad.r}" height="${height - pad.t - pad.b}"/></clipPath></defs>
+        <g class="plot-grid">${grid}</g>
+        ${ticks}
         <g clip-path="url(#${uid})">
-          <path class="chart-target" d="${targetPath}"/>
-          ${second ? `<path class="chart-curve second" d="${path(second.points)}" stroke="${secondItem.ink}"/>` : ""}
-          <path class="chart-curve" d="${curvePath}" stroke="${item.ink}" pathLength="1" ${reduce.matches ? "" : 'style="stroke-dasharray:1;stroke-dashoffset:1;animation:draw .95s cubic-bezier(.16,1,.3,1) forwards"'} />
+          ${ghosts}
+          ${fill}
+          <path class="plot-target" d="${pathOf(targetPts, x, y)}"/>
+          <g class="plot-reveal${animate ? " anim" : ""}">
+            ${secondLine}
+            <path class="plot-curve" d="${pathOf(primary, x, y)}" style="${drawStyle}"/>
+          </g>
         </g>
-        <g class="cross-layer" opacity="0">
-          <line class="chart-cross" y1="${PAD.t}" y2="${H - PAD.b}"/>
-          <circle class="chart-dot" r="4"/>
-          <circle class="chart-dot target-dot" r="3.2"/>
+        <g class="plot-cross" opacity="0" aria-hidden="true">
+          <line y1="${pad.t}" y2="${height - pad.b}"/>
+          <circle class="dot-primary" r="4" fill="${accent(o.accent)}"/>
+          <circle class="dot-target" r="3" fill="var(--target)"/>
         </g>
-        <rect class="hit" x="${PAD.l}" y="${PAD.t}" width="${W - PAD.l - PAD.r}" height="${H - PAD.t - PAD.b}" fill="transparent"/>
+        ${o.interactive ? `<rect class="plot-hit" x="${pad.l}" y="${pad.t}" width="${width - pad.l - pad.r}" height="${height - pad.t - pad.b}" fill="transparent"/>` : ""}
       </svg>`;
-
-    const targetButtons = item.group === "in-ear" ? `
-      <div class="target-picker" role="group" aria-label="Curva de referencia">
-        ${["harman-ie", "super22"].map((k) => `
-          <button type="button" data-target="${k}" aria-pressed="${tKey === k}">${curves.targets[k].label}</button>`).join("")}
-      </div>` : `
-      <p class="chart-norm">Referencia: ${target.label}</p>`;
-
-    const others = groups.get(item.group).filter((i) => i.id !== item.id);
-    const compare = `
-      <label class="compare">Comparar con
-        <select id="compare">
-          <option value="">—</option>
-          ${others.map((o) => `<option value="${o.id}" ${state.compare === o.id ? "selected" : ""}>${o.name}</option>`).join("")}
-        </select>
-      </label>`;
-
-    const legend = `
-      <div class="legend">
-        <span><i style="border-top-color:${item.ink}"></i>${item.name}</span>
-        ${secondItem ? `<span class="second"><i style="border-top-color:${secondItem.ink}"></i>${secondItem.name}</span>` : ""}
-        <span class="dashed"><i></i>target</span>
-      </div>`;
-
-    return `
-      <div class="chart-block">
-        <div class="chart-head">
-          <p class="chart-title">Respuesta en frecuencia</p>
-          <p class="chart-norm">1 kHz = 0 dB · 1/12 oct.</p>
-        </div>
-        <div class="chart-wrap">
-          ${svg}
-          <div class="chart-readout" aria-hidden="true">${HINT}</div>
-        </div>
-        <div class="chart-foot">${legend}${targetButtons}${compare}</div>
-      </div>`;
   }
 
-  /* ————— sala ————— */
-
-  function bandRow(label, value) {
-    const pct = Math.min(Math.abs(value), 6) / 6 * 50;
-    const left = value >= 0 ? 50 : 50 - pct;
-    return `
-      <div class="band">
-        <span>${label}</span>
-        <span class="band-track"><span class="band-fill" style="left:${left}%;width:${pct}%"></span></span>
-        <output>${fmt(value)}</output>
-      </div>`;
+  function plotHTML(o) {
+    return `<div class="plot-wrap">${plotSVG(o)}<div class="plot-readout" aria-hidden="true">${o.hint || hintText()}</div></div>`;
   }
+
+  function wirePlot(wrap, o) {
+    if (!o.interactive) return;
+    const svg = wrap.querySelector("svg");
+    const readout = wrap.querySelector(".plot-readout");
+    const cross = svg.querySelector(".plot-cross");
+    const line = cross.querySelector("line");
+    const dot = cross.querySelector(".dot-primary");
+    const tdot = cross.querySelector(".dot-target");
+    const g = geomFor(o);
+    const n = o.model.points.length;
+    const hint = o.hint || hintText();
+    if (o.mode === "delta") tdot.style.display = "none";
+
+    function move(ev) {
+      const r = svg.getBoundingClientRect();
+      const px = (ev.clientX - r.left) / r.width * g.width;
+      const t = clamp((px - g.pad.l) / (g.width - g.pad.l - g.pad.r), 0, 1);
+      const f = F_MIN * Math.pow(F_MAX / F_MIN, t);
+      const i = clamp(Math.round((Math.log10(f) - Math.log10(F_MIN)) / (Math.log10(F_MAX) - Math.log10(F_MIN)) * (n - 1)), 0, n - 1);
+      const [cf, cd] = o.model.points[i];
+      const td = o.target.points[i][1];
+      const value = o.mode === "delta" ? cd - td : cd;
+      const base = o.mode === "delta" ? 0 : td;
+      const cx = g.x(cf);
+      cross.setAttribute("opacity", "1");
+      line.setAttribute("x1", cx);
+      line.setAttribute("x2", cx);
+      dot.setAttribute("cx", cx);
+      dot.setAttribute("cy", g.y(value));
+      tdot.setAttribute("cx", cx);
+      tdot.setAttribute("cy", g.y(base));
+      readout.innerHTML = o.mode === "delta"
+        ? `<b>${hzLabel(cf)}</b> · Δ ${fmt(cd - td)} dB`
+        : `<b>${hzLabel(cf)}</b> · ${fmt(cd)} dB · target ${fmt(td)}`;
+    }
+
+    function leave() {
+      cross.setAttribute("opacity", "0");
+      readout.textContent = hint;
+    }
+
+    wrap.addEventListener("pointermove", move);
+    wrap.addEventListener("pointerleave", leave);
+    wrap.addEventListener("pointerdown", move);
+  }
+
+  /* ————— data helpers ————— */
 
   function metricsFor(model, target) {
     const dev = model.points.map(([f, db], i) => [f, db - target.points[i][1]]);
@@ -213,132 +218,350 @@
     return { bass: band(20, 100), mid: band(500, 1000), treble: band(5000, 10000), rms };
   }
 
-  function meta(item) {
-    const model = curves.models.find((m) => m.id === item.id);
-    const tKey = state.target || item.target;
-    const target = curves.targets[tKey];
+  function ghostPoints(item) {
+    return groups.get(item.group)
+      .filter((o) => o.id !== item.id)
+      .map((o) => modelOf(o).points);
+  }
+
+  /* ————— index ————— */
+
+  function sparkSVG(item, target) {
+    return plotSVG({
+      model: modelOf(item),
+      target,
+      width: 88,
+      height: 28,
+      pad: { l: 0, r: 0, t: 3, b: 3 },
+      axes: false,
+      fill: false,
+      autoY: true,
+      animate: false,
+      accent: item.accent,
+      mode: "curve",
+    });
+  }
+
+  function rowHTML(item, index) {
+    const target = targetFor(item);
+    const rms = metricsFor(modelOf(item), target).rms.toFixed(1);
+    return `
+      <button class="row" type="button" data-id="${item.id}" style="--accent:var(--c-${item.accent})" aria-label="Abrir ficha de ${item.brand} ${item.name}">
+        <span class="row-num mono">${pad2(index + 1)}</span>
+        <span class="row-dot" aria-hidden="true"></span>
+        <span class="row-name">
+          <span class="row-brand">${item.brand}</span>
+          <span class="row-model">${item.name}</span>
+        </span>
+        <span class="row-spark" aria-hidden="true">${sparkSVG(item, target)}</span>
+        <span class="row-rms mono">${rms}</span>
+        <span class="row-arrow" aria-hidden="true">→</span>
+      </button>`;
+  }
+
+  function renderIndex() {
+    groups = new Map();
+    for (const group of collection.groups) {
+      const items = collection.items.filter((i) => i.group === group.id);
+      groups.set(group.id, items);
+      const meta = GROUP_META[group.id];
+      const mount = document.getElementById(`index-${group.id}`);
+      mount.innerHTML = `
+        <div class="index-group">
+          <h2>${meta.label}</h2>
+          <span>${pad2(items.length)} · ${meta.note}</span>
+        </div>
+        ${items.map((item, i) => rowHTML(item, i)).join("")}`;
+      mount.querySelectorAll(".row").forEach((btn) => {
+        const id = btn.dataset.id;
+        btn.addEventListener("mouseenter", () => setActive(id));
+        btn.addEventListener("focus", () => setActive(id));
+        btn.addEventListener("click", () => open(id, true));
+      });
+    }
+  }
+
+  function refreshRows() {
+    $$(".row").forEach((row) => {
+      const item = byId.get(row.dataset.id);
+      if (!item) return;
+      const target = targetFor(item);
+      const rms = metricsFor(modelOf(item), target).rms.toFixed(1);
+      const out = row.querySelector(".row-rms");
+      const spark = row.querySelector(".row-spark");
+      if (out) out.textContent = rms;
+      if (spark) spark.innerHTML = sparkSVG(item, target);
+    });
+  }
+
+  /* ————— stage ————— */
+
+  function metricCell(label, value, signed = true) {
+    return `<div><dt>${label}</dt><dd>${signed ? fmt(value) : value.toFixed(1)}</dd></div>`;
+  }
+
+  function targetControl(item) {
+    if (item.group !== "in-ear") {
+      return `<p class="chart-norm">${targetFor(item).label}</p>`;
+    }
+    const key = targetKeyFor(item);
+    return `<div class="seg" role="group" aria-label="Curva de referencia">
+      ${[["harman-ie", "Harman IE"], ["super22", "Super 22"]].map(([k, label]) => `
+        <button type="button" data-target="${k}" aria-pressed="${key === k}">${label}</button>`).join("")}
+    </div>`;
+  }
+
+  function renderStage(animate) {
+    if (!stage || !state.active) return;
+    const item = byId.get(state.active);
+    if (!item) return;
+    const model = modelOf(item);
+    const target = targetFor(item);
+    const m = metricsFor(model, target);
     const list = groups.get(item.group);
     const idx = list.findIndex((i) => i.id === item.id);
+
+    stage.style.setProperty("--accent", accent(item.accent));
+    stage.innerHTML = `
+      <div class="stage-head">
+        <p class="eyebrow"><span class="stage-dot" aria-hidden="true"></span>Pieza ${pad2(idx + 1)} / ${pad2(list.length)} · ${GROUP_META[item.group].label}</p>
+        <h2 class="stage-title">${item.name}</h2>
+        <p class="stage-brand">${item.brand}</p>
+        <p class="stage-sig">${item.signature}</p>
+      </div>
+      <div class="stage-plot"></div>
+      <dl class="stage-metrics">
+        ${metricCell("Graves", m.bass)}
+        ${metricCell("Medios", m.mid)}
+        ${metricCell("Agudos", m.treble)}
+        ${metricCell("RMS", m.rms, false)}
+      </dl>
+      <div class="stage-actions">
+        ${targetControl(item)}
+        <button class="btn-open" type="button" data-open="${item.id}">Abrir ficha <span aria-hidden="true">→</span></button>
+      </div>`;
+    stage.dataset.id = item.id;
+
+    const holder = stage.querySelector(".stage-plot");
+    const width = holder.clientWidth;
+    if (!width) return;
+    const height = Math.round(clamp(window.innerHeight * 0.36, 210, 350));
+    const opts = {
+      model,
+      target,
+      width,
+      height,
+      interactive: true,
+      animate: Boolean(animate),
+      accent: item.accent,
+      mode: "curve",
+      ghosts: ghostPoints(item),
+      aria: `Curva de respuesta de ${item.brand} ${item.name} frente a ${target.label}`,
+    };
+    holder.innerHTML = plotHTML(opts);
+    wirePlot(holder, opts);
+
+    stage.querySelector("[data-open]").addEventListener("click", () => open(item.id, true));
+    stage.querySelectorAll("[data-target]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.target;
+        state.target = key;
+        refreshRows();
+        renderStage(false);
+        stage.querySelector(`[data-target="${key}"]`)?.focus({ preventScroll: true });
+      });
+    });
+  }
+
+  function setActive(id, animate = false) {
+    if (!byId.has(id)) return;
+    const changed = state.active !== id;
+    state.active = id;
+    $$(".row").forEach((row) => {
+      const on = row.dataset.id === id;
+      row.classList.toggle("is-active", on);
+      if (on) row.setAttribute("aria-current", "true");
+      else row.removeAttribute("aria-current");
+    });
+    if (changed || stage.dataset.id !== id) renderStage(animate);
+  }
+
+  /* ————— detail ————— */
+
+  function bandRow(label, range, value) {
+    const pct = Math.min(Math.abs(value), 6) / 6 * 50;
+    const left = value >= 0 ? 50 : 50 - pct;
+    return `
+      <div class="band">
+        <span class="band-label">${label}<em>${range}</em></span>
+        <span class="band-track"><span class="band-fill" style="left:${left}%;width:${pct}%"></span></span>
+        <output>${fmt(value)}</output>
+      </div>`;
+  }
+
+  function metaHTML(item, model, target, idx, list) {
     const m = metricsFor(model, target);
     return `
-      <aside class="sala-meta">
-        <p class="sala-count">Pieza ${String(idx + 1).padStart(2, "0")} de ${String(list.length).padStart(2, "0")}</p>
+      <aside class="meta" style="--accent:var(--c-${item.accent})">
+        <p class="eyebrow">Pieza ${pad2(idx + 1)} / ${pad2(list.length)} · ${GROUP_META[item.group].label}</p>
         <h2 id="sala-title">${item.name}</h2>
-        <p class="sala-brandline">${item.brand}</p>
-        ${item.aka ? `<p class="sala-aka">${item.aka}</p>` : ""}
-        <p class="sala-sig">${item.signature}</p>
-        <p class="sala-text">${item.text}</p>
-        <dl class="sala-facts">
+        <p class="meta-brand">${item.brand}</p>
+        ${item.aka ? `<p class="meta-aka">${item.aka}</p>` : ""}
+        <p class="meta-sig">${item.signature}</p>
+        <p class="meta-text">${item.text}</p>
+        <dl class="facts">
           <div><dt>Tipo</dt><dd>${item.type}</dd></div>
           <div><dt>Medición</dt><dd>${item.reviewer}</dd></div>
           <div><dt>Rig</dt><dd>${item.rig}</dd></div>
           <div><dt>Referencia</dt><dd>${target.label}</dd></div>
         </dl>
         <div class="bands">
-          <h3>Desvío frente a ${target.label}</h3>
-          ${bandRow("Graves", m.bass)}
-          ${bandRow("Medios", m.mid)}
-          ${bandRow("Agudos", m.treble)}
-          <div class="band"><span>Desvío medio</span><span class="band-track"><span class="band-fill" style="left:50%;width:${Math.min(m.rms, 6) / 6 * 50}%"></span></span><output>${m.rms.toFixed(1)}</output></div>
+          <div class="bands-head"><h3>Desvío · ${target.label}</h3><span>RMS ${m.rms.toFixed(1)}</span></div>
+          ${bandRow("Graves", "20–100", m.bass)}
+          ${bandRow("Medios", "500–1k", m.mid)}
+          ${bandRow("Agudos", "5–10k", m.treble)}
         </div>
-        <a class="sala-source" href="${item.source}" target="_blank" rel="noopener">Medición de ${item.reviewer} ↗</a>
+        <a class="source" href="${item.source}" target="_blank" rel="noopener">Medición de ${item.reviewer} ↗</a>
       </aside>`;
   }
 
-  function wireChart(item) {
-    const svg = $(".chart-wrap svg");
-    const wrap = $(".chart-wrap");
-    const readout = $(".chart-readout");
-    const layer = svg.querySelector(".cross-layer");
-    const line = svg.querySelector(".chart-cross");
-    const dot = svg.querySelector(".chart-dot:not(.target-dot)");
-    const tdot = svg.querySelector(".target-dot");
-    const model = curves.models.find((m) => m.id === item.id);
-    const target = curves.targets[state.target || item.target];
-    const n = model.points.length;
-
-    const at = (f) => {
-      const i = Math.max(0, Math.min(n - 1, Math.round((Math.log10(f) - Math.log10(F_MIN)) / (Math.log10(F_MAX) - Math.log10(F_MIN)) * (n - 1))));
-      return i;
-    };
-
-    function move(ev) {
-      const r = svg.getBoundingClientRect();
-      const px = (ev.clientX - r.left) / r.width * W;
-      const t = Math.max(0, Math.min(1, (px - PAD.l) / (W - PAD.l - PAD.r)));
-      const f = F_MIN * Math.pow(F_MAX / F_MIN, t);
-      const i = at(f);
-      const [cf, cd] = model.points[i];
-      const td = target.points[i][1];
-      const cx = x(cf);
-      layer.setAttribute("opacity", "1");
-      line.setAttribute("x1", cx);
-      line.setAttribute("x2", cx);
-      dot.setAttribute("cx", cx);
-      dot.setAttribute("cy", y(cd));
-      dot.setAttribute("fill", item.ink);
-      tdot.setAttribute("cx", cx);
-      tdot.setAttribute("cy", y(td));
-      const hz = cf >= 1000 ? `${(cf / 1000).toFixed(cf >= 10000 ? 1 : 2)} kHz` : `${Math.round(cf)} Hz`;
-      readout.innerHTML = `<b>${hz}</b> · ${fmt(cd)} dB · target ${fmt(td)}`;
-    }
-
-    function leave() {
-      layer.setAttribute("opacity", "0");
-      readout.textContent = HINT;
-    }
-
-    wrap.addEventListener("pointermove", move);
-    wrap.addEventListener("pointerleave", leave);
-    wrap.addEventListener("pointerdown", move);
+  function compareChips(item) {
+    const others = groups.get(item.group).filter((o) => o.id !== item.id);
+    return `
+      <div class="control control-compare">
+        <span class="control-label">Comparar</span>
+        <div class="chips" role="group" aria-label="Comparar con otra pieza">
+          ${others.map((o) => `
+            <button type="button" class="chip" data-compare="${o.id}" aria-pressed="${state.compare === o.id}" style="--chip-accent:var(--c-${o.accent})">
+              <i aria-hidden="true"></i>${o.name}
+            </button>`).join("")}
+        </div>
+      </div>`;
   }
 
-  function renderSala(item) {
-    if (state.target && item.group !== "in-ear") state.target = null;
-    if (!state.target) state.target = item.target;
-    body.innerHTML = `<div class="chart-holder"></div>` + meta(item);
-    const holder = body.querySelector(".chart-holder");
-    fit(holder.clientWidth);
-    holder.outerHTML = chart(item);
+  function dialogTargetControl(item) {
+    if (item.group !== "in-ear") {
+      return `<div class="control"><span class="control-label">Referencia</span><span class="chart-norm">${targetFor(item).label}</span></div>`;
+    }
+    const key = targetKeyFor(item);
+    return `
+      <div class="control">
+        <span class="control-label">Referencia</span>
+        <div class="seg" role="group" aria-label="Curva de referencia">
+          ${["harman-ie", "super22"].map((k) => `
+            <button type="button" data-target="${k}" aria-pressed="${key === k}">${curves.targets[k].label}</button>`).join("")}
+        </div>
+      </div>`;
+  }
 
-    body.querySelectorAll("[data-target]").forEach((b) => {
-      b.addEventListener("click", () => {
-        state.target = b.dataset.target;
-        renderSala(item);
+  function renderSala(item, opts = {}) {
+    const model = modelOf(item);
+    const target = targetFor(item);
+    const list = groups.get(item.group);
+    const idx = list.findIndex((i) => i.id === item.id);
+    const secondItem = state.compare ? byId.get(state.compare) : null;
+    const second = secondItem ? modelOf(secondItem) : null;
+    const delta = state.mode === "delta";
+
+    body.innerHTML = `
+      <div class="chart-block">
+        <div class="chart-head">
+          <div>
+            <p class="eyebrow">Respuesta en frecuencia</p>
+            <p class="chart-sub mono">${delta ? "Desvío frente al target" : "1 kHz = 0 dB"} · 1/12 oct.</p>
+          </div>
+          <div class="seg" role="group" aria-label="Vista del gráfico">
+            <button type="button" data-mode="curve" aria-pressed="${!delta}">Curva</button>
+            <button type="button" data-mode="delta" aria-pressed="${delta}">Desvío</button>
+          </div>
+        </div>
+        <div class="plot-mount" id="detail-plot"></div>
+        <div class="chart-foot">
+          <div class="legend">
+            <span><i style="border-top-color:${accent(item.accent)}"></i>${item.name}</span>
+            ${secondItem ? `<span class="second"><i style="border-top-color:${accent(secondItem.accent)}"></i>${secondItem.name}</span>` : ""}
+            <span class="dashed"><i></i>${delta ? "0 dB" : target.label}</span>
+          </div>
+          <div class="controls">
+            ${dialogTargetControl(item)}
+            ${compareChips(item)}
+          </div>
+        </div>
+      </div>
+      ${metaHTML(item, model, target, idx, list)}`;
+
+    const holder = body.querySelector("#detail-plot");
+    const width = holder.clientWidth;
+    const height = Math.round(clamp(width * 0.46, 230, 420));
+    const plotOpts = {
+      model,
+      target,
+      second,
+      secondAccent: secondItem ? secondItem.accent : null,
+      width,
+      height,
+      interactive: true,
+      animate: true,
+      accent: item.accent,
+      mode: state.mode,
+      ghosts: ghostPoints(item),
+      aria: delta
+        ? `Desvío de ${item.brand} ${item.name} frente a ${target.label}`
+        : `Curva de respuesta de ${item.brand} ${item.name} frente a ${target.label}`,
+    };
+    holder.innerHTML = plotHTML(plotOpts);
+    wirePlot(holder, plotOpts);
+
+    body.querySelectorAll("[data-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.mode = btn.dataset.mode;
+        renderSala(item, { focus: `[data-mode="${state.mode}"]` });
       });
     });
-    const sel = $("#compare");
-    if (sel) sel.addEventListener("change", () => {
-      state.compare = sel.value || null;
-      renderSala(item);
+    body.querySelectorAll("[data-target]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.target;
+        state.target = key;
+        refreshRows();
+        renderStage(false);
+        renderSala(item, { focus: `[data-target="${key}"]` });
+      });
     });
-    wireChart(item);
-    dialog.scrollTop = 0;
+    body.querySelectorAll("[data-compare]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.compare;
+        state.compare = state.compare === id ? null : id;
+        renderSala(item, { focus: id ? `[data-compare="${id}"]` : null });
+      });
+    });
+
+    if (opts.resetScroll) dialog.scrollTop = 0;
+    if (opts.focus) body.querySelector(opts.focus)?.focus({ preventScroll: true });
   }
 
   function open(id, push = false) {
     const item = byId.get(id);
     if (!item) return;
-    if (state.id !== id) { state.compare = null; state.target = null; }
+    if (state.id !== id) { state.compare = null; }
     state.id = id;
-    if (push && location.hash !== "#" + id) history.pushState({ sala: id }, "", "#" + id);
+    setActive(id, false);
+    if (push && location.hash !== `#${id}`) history.pushState({ sala: id }, "", `#${id}`);
     if (!dialog.open) { dialog.showModal(); dialog.focus(); }
-    renderSala(item);
+    renderSala(item, { resetScroll: true });
     document.title = `${item.name} · Colección de IEMs`;
+  }
+
+  function hideDialog() {
+    if (dialog.open) dialog.close();
+    state.id = null;
+    state.compare = null;
+    document.title = "Colección de IEMs · curvas y sonido";
   }
 
   function close() {
     if (location.hash) history.replaceState(null, "", location.pathname + location.search);
-    if (dialog.open) dialog.close();
-    state.id = null;
-    state.compare = null;
-    state.target = null;
-    document.title = "Colección de IEMs · curvas y sonido";
+    hideDialog();
   }
-
-  $("#sala-close").addEventListener("click", close);
-  $("#sala-home").addEventListener("click", (e) => { e.preventDefault(); close(); });
-  dialog.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
 
   function step(dir) {
     const item = byId.get(state.id);
@@ -348,34 +571,92 @@
     const next = list[(i + dir + list.length) % list.length];
     open(next.id, true);
   }
+
+  /* ————— diagram ————— */
+
+  function renderDiagram() {
+    const holder = $("#diagram");
+    if (!holder || !byId.has("cadenza-2")) return;
+    const item = byId.get("cadenza-2");
+    const model = modelOf(item);
+    const target = curves.targets[item.target];
+    const width = holder.clientWidth;
+    if (width < 100) return;
+    const height = Math.round(clamp(width * 0.25, 160, 240));
+    const opts = {
+      model,
+      target,
+      width,
+      height,
+      interactive: true,
+      animate: false,
+      accent: item.accent,
+      mode: "curve",
+      aria: `Ejemplo: curva de respuesta de ${item.brand} ${item.name} frente a ${target.label}`,
+    };
+    holder.innerHTML = plotHTML(opts);
+    wirePlot(holder, opts);
+  }
+
+  /* ————— theme ————— */
+
+  const themeBtn = $("#theme");
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+  function storedTheme() {
+    try { return localStorage.getItem("iems-theme"); } catch { return null; }
+  }
+
+  function applyTheme(theme, persist = false) {
+    document.documentElement.dataset.theme = theme;
+    themeBtn.setAttribute("aria-pressed", String(theme === "dark"));
+    themeBtn.setAttribute("aria-label", theme === "dark" ? "Cambiar a tema claro" : "Cambiar a tema oscuro");
+    if (themeMeta) themeMeta.setAttribute("content", theme === "dark" ? "#100F0F" : "#F2F0E5");
+    if (persist) {
+      try { localStorage.setItem("iems-theme", theme); } catch {}
+    }
+  }
+
+  themeBtn.addEventListener("click", () => {
+    applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark", true);
+  });
+  darkQuery.addEventListener("change", (e) => {
+    if (!storedTheme()) applyTheme(e.matches ? "dark" : "light");
+  });
+
+  /* ————— events ————— */
+
+  $("#sala-close").addEventListener("click", close);
+  $("#sala-home").addEventListener("click", (e) => { e.preventDefault(); close(); });
+  dialog.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
+
   $("#sala-prev").addEventListener("click", () => step(-1));
   $("#sala-next").addEventListener("click", () => step(1));
 
   window.addEventListener("popstate", () => {
     const id = location.hash.slice(1);
     if (id && byId.has(id)) open(id);
-    else if (dialog.open) {
-      dialog.close();
-      state.id = null;
-      state.compare = null;
-      state.target = null;
-      document.title = "Colección de IEMs · curvas y sonido";
-    }
+    else hideDialog();
   });
 
   let resizeTimer;
   window.addEventListener("resize", () => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
-      if (!dialog.open || !state.id) return;
-      const block = body.querySelector(".chart-block");
-      if (block && Math.abs(block.clientWidth - W) > 6) renderSala(byId.get(state.id));
+      renderStage(false);
+      if (dialog.open && state.id) {
+        const item = byId.get(state.id);
+        if (item) renderSala(item, { resetScroll: false });
+      }
+      renderDiagram();
     }, 180);
   });
 
   document.addEventListener("keydown", (e) => {
     if (!dialog.open) return;
-    if (e.target.closest("select, input, textarea")) return;
+    const target = e.target;
+    if (target instanceof Element && target.closest("button, a, input, select, textarea")) return;
     if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
     if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
   });
@@ -383,12 +664,13 @@
   /* ————— boot ————— */
 
   async function boot() {
+    const v = "20261128";
     const [c, d] = await Promise.all([
-      fetch("data/collection.json").then((r) => {
+      fetch(`data/collection.json?v=${v}`).then((r) => {
         if (!r.ok) throw new Error("collection " + r.status);
         return r.json();
       }),
-      fetch("data/curves.json").then((r) => {
+      fetch(`data/curves.json?v=${v}`).then((r) => {
         if (!r.ok) throw new Error("curves " + r.status);
         return r.json();
       }),
@@ -396,7 +678,13 @@
     collection = c;
     curves = d;
     byId = new Map(collection.items.map((i) => [i.id, i]));
-    render();
+    renderIndex();
+
+    const first = groups.get("in-ear")[0];
+    setActive(first.id, true);
+    renderDiagram();
+    applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+
     const initial = location.hash.slice(1);
     if (initial && byId.has(initial)) open(initial);
     else if (initial) document.getElementById(initial)?.scrollIntoView();
@@ -404,6 +692,7 @@
 
   boot().catch((err) => {
     console.error(err);
-    galleries["in-ear"].innerHTML = `<p>No he podido cargar las curvas (${err.message}).</p>`;
+    const mount = document.getElementById("index-in-ear");
+    if (mount) mount.innerHTML = `<p class="stage-load">No he podido cargar las curvas (${err.message}).</p>`;
   });
 })();

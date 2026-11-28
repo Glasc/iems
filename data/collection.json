@@ -16,8 +16,7 @@
       "source": "https://squig.link/",
       "rig": "clon IEC 711",
       "target": "harman-ie",
-      "ink": "#7d6b9e",
-      "wash": "#b9aed2",
+      "accent": "purple",
       "text": "Denso y cálido, con los medios un poco atrás y un aire que se abre por encima de 10 kHz. Suma cerca de 1 dB de graves sobre Harman y pierde presencia en la zona de 2–4 kHz: suena grande y envolvente, no clínico. Es, con el Wan'er, el que más se separa del target entre los in-ear, pero de una forma agradable."
     },
     {
@@ -31,8 +30,7 @@
       "source": "https://jaytiss.squig.link/",
       "rig": "clon IEC 711",
       "target": "harman-ie",
-      "ink": "#9c5a52",
-      "wash": "#d3a49b",
+      "accent": "orange",
       "text": "Grave pleno y continuo: +2 dB sobre Harman de 20 a 500 Hz, con medios y agudos prácticamente en target. Suena orgánico y con cuerpo, con la batería y el bajo al frente y sin filo arriba. Es el que mejor combina peso y equilibrio."
     },
     {
@@ -46,8 +44,7 @@
       "source": "https://atechreviews.squig.link/",
       "rig": "clon IEC 711",
       "target": "harman-ie",
-      "ink": "#5c7d76",
-      "wash": "#a9c3bb",
+      "accent": "cyan",
       "text": "Neutro-brillante y vocal. Recorta graves (−2.9 dB) y levanta la pinna cerca de 3 kHz, así que la voz y las cuerdas quedan al frente. El bajo existe, pero no llena; el escenario se siente limpio y algo analítico."
     },
     {
@@ -61,8 +58,7 @@
       "source": "https://fahryst.squig.link/",
       "rig": "clon IEC 711",
       "target": "harman-ie",
-      "ink": "#4f5860",
-      "wash": "#aab6bd",
+      "accent": "blue",
       "text": "Planar rápido y neutro, casi plano de 100 Hz a 1 kHz, con la pinna presente y un aire extra arriba. Lee textura y microdetalle sin sibilancia; el grave está correcto, sin exuberancia."
     },
     {
@@ -76,8 +72,7 @@
       "source": "https://squig.link/",
       "rig": "clon IEC 711",
       "target": "harman-ie",
-      "ink": "#b06a72",
-      "wash": "#dcb0b1",
+      "accent": "magenta",
       "text": "El equilibrio tranquilo: Harman con los agudos unos 2 dB por debajo. Nada sobresale y nada cansa, ideal para sesiones largas; el precio es algo menos de chispa arriba."
     },
     {
@@ -92,8 +87,7 @@
       "source": "https://atechreviews.squig.link/",
       "rig": "clon IEC 711",
       "target": "harman-ie",
-      "ink": "#8a6270",
-      "wash": "#cfaeb6",
+      "accent": "red",
       "text": "Voz adelante y agudos apagados. Realza graves y la zona de 1–3 kHz, pero recorta casi 4 dB entre 5 y 10 kHz: suena cálido, analógico y sin fatiga. La medición corresponde a la edición Amethyst Dragon."
     },
     {
@@ -107,8 +101,7 @@
       "source": "https://jaytiss.squig.link/",
       "rig": "clon IEC 711",
       "target": "harman-ie",
-      "ink": "#5f7757",
-      "wash": "#aebfa4",
+      "accent": "green",
       "text": "El más plano de todos (1.2 dB de desvío medio, el menor de la colección): recorta graves 2.3 dB y mantiene medios y agudos pegados al target. Suena controlado y honesto, con poca grasa. La medición es con cable stock; la versión USB-C DSP puede desviarse."
     },
     {
@@ -122,8 +115,7 @@
       "source": "https://dhrme.squig.link/",
       "rig": "clon IEC 711",
       "target": "harman-ie",
-      "ink": "#5c7486",
-      "wash": "#b3c4cf",
+      "accent": "yellow",
       "text": "TWS discreto en modo Reference: casi 5 dB menos de graves y 4 dB menos de agudos que Harman. Suena delgado al lado de los de cable, pero los medios están en su sitio y la app permite ajustar. Medido sin ANC."
     },
     {
@@ -137,8 +129,7 @@
       "source": "https://github.com/jaakkopasanen/AutoEq/blob/master/results/oratory1990/over-ear/FiiO%20FT1/FiiO%20FT1.csv",
       "rig": "GRAS 45BC-10",
       "target": "harman-oe",
-      "ink": "#8f6b2f",
-      "wash": "#d8bf90",
+      "accent": "yellow",
       "text": "Cerrado y envolvente: +2.2 dB de graves, medios algo atrás y agudos suaves. Es cálido y fácil de escuchar durante horas; no es una herramienta de monitoreo."
     },
     {
@@ -152,8 +143,7 @@
       "source": "https://www.rtings.com/headphones",
       "rig": "HMS II.3",
       "target": "harman-oe-rtings",
-      "ink": "#8a6270",
-      "wash": "#c9b2ba",
+      "accent": "magenta",
       "text": "El más coloreado de la colección. Medios y agudos quedan por debajo del target y el aire se recorta 8.5 dB: suena cálido, oscuro y cercano, con poco brillo. Perfecto para la calle, no para analizar."
     }
   ]
