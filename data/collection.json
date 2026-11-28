@@ -1,6 +1,6 @@
 {
   "groups": [
-    { "id": "in-ear", "title": "En la oreja", "note": "Ocho in-ear, del más cálido al más plano. Todos medidos en un clon de IEC 711." },
+    { "id": "in-ear", "title": "En la oreja", "note": "Ocho in-ear, del más cálido al más plano. Seis medidos por AudioAmigo en un clon de IEC 60318-4; Nora y Gale, en un clon de IEC 711." },
     { "id": "over-ear", "title": "Alrededor de la cabeza", "note": "Dos cerrados, comparados contra Harman over-ear 2018. No se mezclan con los in-ear: el rig y el target son otros." }
   ],
   "items": [
@@ -11,13 +11,13 @@
       "aka": "también conocido como Performer 7",
       "signature": "cálido · amplio · denso",
       "group": "in-ear",
-      "type": "Híbrido (dinámico + armaduras)",
-      "reviewer": "Super Review",
-      "source": "https://squig.link/",
-      "rig": "clon IEC 711",
+      "type": "Híbrido (2 DD + 4 BA + planar)",
+      "reviewer": "AudioAmigo",
+      "source": "https://audioamigo.squig.link/",
+      "rig": "clon IEC 60318-4",
       "target": "harman-ie",
       "accent": "purple",
-      "text": "Denso y cálido, con los medios un poco atrás y un aire que se abre por encima de 10 kHz. Suma cerca de 1 dB de graves sobre Harman y pierde presencia en la zona de 2–4 kHz: suena grande y envolvente, no clínico. Es, con el Wan'er, el que más se separa del target entre los in-ear, pero de una forma agradable."
+      "text": "Denso y cálido, pero más cerca de Harman de lo que sugiere su tamaño: los graves quedan en target (0.0 dB), los medios un poco atrás (−0.5 dB) y los agudos suaves (−1.0 dB), con un aire extra por encima de 10 kHz (+2.0 dB). Suena grande y envolvente, no clínico. El desvío medio es 2.0 dB."
     },
     {
       "id": "doscinco",
@@ -26,12 +26,12 @@
       "signature": "cuerpo · grave · suave",
       "group": "in-ear",
       "type": "Doble dinámico isobárico",
-      "reviewer": "Jaytiss",
-      "source": "https://jaytiss.squig.link/",
-      "rig": "clon IEC 711",
+      "reviewer": "AudioAmigo",
+      "source": "https://audioamigo.squig.link/",
+      "rig": "clon IEC 60318-4",
       "target": "harman-ie",
       "accent": "orange",
-      "text": "Grave pleno y continuo: +2 dB sobre Harman de 20 a 500 Hz, con medios y agudos prácticamente en target. Suena orgánico y con cuerpo, con la batería y el bajo al frente y sin filo arriba. Es el que mejor combina peso y equilibrio."
+      "text": "Grave pleno y continuo: +2.5 dB sobre Harman de 20 a 100 Hz y +1.8 dB en el low-mid, con medios y agudos prácticamente en target (−0.1 / −0.5 dB). Suena orgánico y con cuerpo, con la batería y el bajo al frente y sin filo arriba. Combina peso y equilibrio."
     },
     {
       "id": "nora",
@@ -45,7 +45,7 @@
       "rig": "clon IEC 711",
       "target": "harman-ie",
       "accent": "cyan",
-      "text": "Neutro-brillante y vocal. Recorta graves (−2.9 dB) y levanta la pinna cerca de 3 kHz, así que la voz y las cuerdas quedan al frente. El bajo existe, pero no llena; el escenario se siente limpio y algo analítico."
+      "text": "Neutro-brillante y vocal. Recorta graves (−3.0 dB) y levanta la pinna cerca de 3 kHz, así que la voz y las cuerdas quedan al frente. El bajo existe, pero no llena; el escenario se siente limpio y algo analítico."
     },
     {
       "id": "t10",
@@ -54,12 +54,12 @@
       "signature": "rápido · neutro · aireado",
       "group": "in-ear",
       "type": "Planar magnético",
-      "reviewer": "Fahryst",
-      "source": "https://fahryst.squig.link/",
-      "rig": "clon IEC 711",
+      "reviewer": "AudioAmigo",
+      "source": "https://audioamigo.squig.link/",
+      "rig": "clon IEC 60318-4",
       "target": "harman-ie",
       "accent": "blue",
-      "text": "Planar rápido y neutro, casi plano de 100 Hz a 1 kHz, con la pinna presente y un aire extra arriba. Lee textura y microdetalle sin sibilancia; el grave está correcto, sin exuberancia."
+      "text": "Planar rápido y neutro, con +1.5 dB de graves, medios casi planos (−0.6 dB) y la pinna presente (+1.1 dB en 1–3 kHz). El aire por encima de 10 kHz es el más alto de la colección (+4.2 dB): lee textura y microdetalle sin sibilancia. El grave está correcto, sin exuberancia."
     },
     {
       "id": "cadenza-2",
@@ -68,12 +68,12 @@
       "signature": "equilibrio · suave · seguro",
       "group": "in-ear",
       "type": "Dinámico",
-      "reviewer": "Super Review",
-      "source": "https://squig.link/",
-      "rig": "clon IEC 711",
+      "reviewer": "AudioAmigo",
+      "source": "https://audioamigo.squig.link/",
+      "rig": "clon IEC 60318-4",
       "target": "harman-ie",
       "accent": "magenta",
-      "text": "El equilibrio tranquilo: Harman con los agudos unos 2 dB por debajo. Nada sobresale y nada cansa, ideal para sesiones largas; el precio es algo menos de chispa arriba."
+      "text": "El equilibrio tranquilo: Harman con los agudos 2.6 dB por debajo. Nada sobresale y nada cansa, ideal para sesiones largas; el precio es algo menos de chispa arriba. Con 1.6 dB de desvío medio, es el segundo más fiel de la colección después del Gale."
     },
     {
       "id": "waner-sg2",
@@ -83,12 +83,12 @@
       "signature": "voz · cálido · analógico",
       "group": "in-ear",
       "type": "Dinámico",
-      "reviewer": "A Tech Reviews",
-      "source": "https://atechreviews.squig.link/",
-      "rig": "clon IEC 711",
+      "reviewer": "AudioAmigo",
+      "source": "https://audioamigo.squig.link/",
+      "rig": "clon IEC 60318-4",
       "target": "harman-ie",
       "accent": "red",
-      "text": "Voz adelante y agudos apagados. Realza graves y la zona de 1–3 kHz, pero recorta casi 4 dB entre 5 y 10 kHz: suena cálido, analógico y sin fatiga. La medición corresponde a la edición Amethyst Dragon."
+      "text": "Voz adelante y agudos apagados. Realza graves (+2.3 dB) y la zona de 1–3 kHz (+0.8 dB), pero recorta 3.4 dB entre 5 y 10 kHz: suena cálido, analógico y sin fatiga. La medición corresponde a la edición Amethyst Dragon."
     },
     {
       "id": "gale",
@@ -108,15 +108,15 @@
       "id": "space-travel",
       "brand": "Moondrop",
       "name": "Space Travel",
-      "signature": "portátil · neutro · discreto",
+      "signature": "portátil · oscuro · discreto",
       "group": "in-ear",
       "type": "TWS · dinámico",
-      "reviewer": "DHRME",
-      "source": "https://dhrme.squig.link/",
-      "rig": "clon IEC 711",
+      "reviewer": "AudioAmigo",
+      "source": "https://audioamigo.squig.link/",
+      "rig": "clon IEC 60318-4",
       "target": "harman-ie",
       "accent": "yellow",
-      "text": "TWS discreto en modo Reference: casi 5 dB menos de graves y 4 dB menos de agudos que Harman. Suena delgado al lado de los de cable, pero los medios están en su sitio y la app permite ajustar. Medido sin ANC."
+      "text": "TWS discreto en su modo por defecto: los graves quedan solo 1.4 dB por debajo de Harman, pero los agudos caen 4.9 dB. Suena oscuro y fácil, no delgado; los medios están en su sitio y la app permite ajustar. Es el segundo desvío más alto de los in-ear (2.3 dB), después del Wan'er."
     },
     {
       "id": "ft1",

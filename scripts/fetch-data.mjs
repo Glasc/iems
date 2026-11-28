@@ -1,18 +1,18 @@
 // Builds data/curves.json from public measurement databases.
-// Sources: Squiglink reviewer databases (clone IEC 711) and AutoEQ (oratory1990, Rtings).
+// Sources: AudioAmigo and other Squiglink reviewer databases, plus AutoEQ (oratory1990, Rtings).
 import { writeFileSync, mkdirSync } from "node:fs";
 
 const F_MIN = 20, F_MAX = 20000, POINTS = 200;
 
 const sources = [
-  { id: "performer-5-2", site: "https://squig.link", file: "Aful Performer5+2", target: "harman-ie" },
-  { id: "doscinco", site: "https://jaytiss.squig.link", file: "Doscinco", target: "harman-ie" },
+  { id: "performer-5-2", site: "https://audioamigo.squig.link", file: "AFUL Performer 7", target: "harman-ie" },
+  { id: "doscinco", site: "https://audioamigo.squig.link", file: "Ziigaat DosCinco", target: "harman-ie" },
   { id: "nora", site: "https://atechreviews.squig.link", file: "Tanchjim Nora", target: "harman-ie" },
-  { id: "t10", site: "https://fahryst.squig.link", file: "Artti T10", target: "harman-ie" },
-  { id: "cadenza-2", site: "https://squig.link", file: "Kiwi Ears Cadenza 2", target: "harman-ie" },
-  { id: "waner-sg2", site: "https://atechreviews.squig.link", file: "Tangzu Waner S.G 2 Amethyst Dragon", target: "harman-ie" },
+  { id: "t10", site: "https://audioamigo.squig.link", file: "Artti T10", target: "harman-ie" },
+  { id: "cadenza-2", site: "https://audioamigo.squig.link", file: "Kiwi Ears Cadenza II", target: "harman-ie" },
+  { id: "waner-sg2", site: "https://audioamigo.squig.link", file: "Tangzu Wan'Er S.G. 2 Amethyst Dragon", target: "harman-ie" },
   { id: "gale", site: "https://jaytiss.squig.link", file: "KZGale", target: "harman-ie" },
-  { id: "space-travel", site: "https://dhrme.squig.link", file: "MD ST Norm Ref", target: "harman-ie" },
+  { id: "space-travel", site: "https://audioamigo.squig.link", file: "Moondrop Space Travel", target: "harman-ie" },
   {
     id: "ft1", target: "harman-oe",
     csv: "https://raw.githubusercontent.com/jaakkopasanen/AutoEq/master/results/oratory1990/over-ear/FiiO%20FT1/FiiO%20FT1.csv",

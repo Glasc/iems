@@ -10,14 +10,14 @@
   const X_TICKS = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
   const Y_TICKS = [-12, -6, 0, 6, 12];
   const GROUP_META = {
-    "in-ear": { label: "In-ear", note: "clon IEC 711" },
+    "in-ear": { label: "In-ear", note: "AudioAmigo + 2 fuentes" },
     "over-ear": { label: "Over-ear", note: "Harman OE 2018" },
   };
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-  const fmt = (v) => `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(1)}`;
+  const fmt = (v) => Math.abs(v) < 0.05 ? "0.0" : `${v > 0 ? "+" : "−"}${Math.abs(v).toFixed(1)}`;
   const pad2 = (n) => String(n).padStart(2, "0");
   const accent = (name) => `var(--c-${name})`;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -338,7 +338,7 @@
       </div>
       <div class="stage-meta">
         <span class="mono">${pad2(idx + 1)} / ${pad2(list.length)}</span>
-        <span>${GROUP_META[item.group].label} · ${GROUP_META[item.group].note}</span>
+        <span>${GROUP_META[item.group].label} · ${item.rig}</span>
       </div>
       <div class="stage-plot"></div>
       <dl class="stage-metrics">
@@ -692,7 +692,7 @@
   /* ————— boot ————— */
 
   async function boot() {
-    const v = "20261128b";
+    const v = "20261128c";
     const [c, d] = await Promise.all([
       fetch(`data/collection.json?v=${v}`).then((r) => {
         if (!r.ok) throw new Error("collection " + r.status);

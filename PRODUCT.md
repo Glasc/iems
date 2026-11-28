@@ -8,6 +8,7 @@
 
 **Truth rules.**
 - Every curve comes from a real public measurement; the source and rig are printed on each ficha.
+- Six of the eight in-ear curves are AudioAmigo's Squiglink measurements (clone IEC 60318-4). Nora and Gale keep their original public source (clone IEC 711), stated on their fichas.
 - Descriptions are derived from the measured curve (band deltas vs the target), not from marketing copy.
 - Known caveats are stated: KZ Gale measured with the stock cable (the USB-C DSP version may differ); Moondrop Space Travel measured in Reference mode; TANGZU is the exact Amethyst Dragon edition.
 - Over-ear headphones sit in their own group and are compared against Harman over-ear 2018 (never against the in-ear target).
