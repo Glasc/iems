@@ -1,6 +1,6 @@
 ﻿import { mkdirSync, writeFileSync } from "node:fs";
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36";
-const cssUrl = "https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&family=Spline+Sans+Mono:wght@400..500&display=swap";
+const cssUrl = "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Spline+Sans+Mono:wght@400..500&display=swap";
 const css = await (await fetch(cssUrl, { headers: { "User-Agent": UA } })).text();
 mkdirSync("assets/fonts", { recursive: true });
 const blocks = css.split("@font-face").slice(1);

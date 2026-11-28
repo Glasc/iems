@@ -91,17 +91,6 @@
     const g = geomFor(o);
     const { width, height, pad, lo, hi, x, y } = g;
     const mode = o.mode || "curve";
-    const targetPts = mode === "delta" ? o.model.points.map(([f]) => [f, 0]) : o.target.points;
-    const primary = mode === "delta"
-      ? o.model.points.map(([f, db], i) => [f, db - o.target.points[i][1]])
-      : o.model.points;
-    const second = o.second
-      ? (mode === "delta"
-        ? o.second.points.map(([f, db], i) => [f, db - o.target.points[i][1]])
-        : o.second.points)
-      : null;
-
-    const uid = `clip${++plotSeq}`;
     const axes = o.axes !== false;
     const animate = Boolean(o.animate) && !reduce.matches;
     const labels = new Set(width < 520 ? [20, 1000, 20000] : [20, 100, 1000, 10000, 20000]);
@@ -121,42 +110,61 @@
       grid = lo <= 0 && hi >= 0 ? `<line class="plot-zero" x1="${pad.l}" x2="${width - pad.r}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}"/>` : "";
     }
 
-    const ghosts = mode === "delta" ? "" : (o.ghosts || []).map((pts) => {
-      return `<path class="plot-ghost" d="${pathOf(pts, x, y)}"/>`;
-    }).join("");
+    const uid = `clip${++plotSeq}`;
+    let body = "";
 
-    const fill = o.fill === false ? "" : `
-      <path class="plot-area${animate ? " anim" : ""}" d="${areaOf(primary, targetPts, x, y)}" fill="${accent(o.accent)}"/>`;
-    const secondLine = second
-      ? `<path class="plot-second" d="${pathOf(second, x, y)}" style="stroke:${accent(o.secondAccent)}"/>`
-      : "";
-    const drawStyle = `stroke:${accent(o.accent)}`;
+    if (o.fingerprint) {
+      body = (o.curves || []).map((c) => `
+        <path class="plot-fp" d="${pathOf(c.points, x, y)}" style="stroke:${accent(c.accent)}"/>`).join("");
+    } else {
+      const targetPts = mode === "delta" ? o.model.points.map(([f]) => [f, 0]) : o.target.points;
+      const primary = mode === "delta"
+        ? o.model.points.map(([f, db], i) => [f, db - o.target.points[i][1]])
+        : o.model.points;
+      const second = o.second
+        ? (mode === "delta"
+          ? o.second.points.map(([f, db], i) => [f, db - o.target.points[i][1]])
+          : o.second.points)
+        : null;
+
+      const ghosts = mode === "delta" ? "" : (o.ghosts || []).map((pts) => {
+        return `<path class="plot-ghost" d="${pathOf(pts, x, y)}"/>`;
+      }).join("");
+
+      const fill = o.fill === false ? "" : `
+        <path class="plot-area${animate ? " anim" : ""}" d="${areaOf(primary, targetPts, x, y)}" fill="${accent(o.accent)}"/>`;
+      const secondLine = second
+        ? `<path class="plot-second" d="${pathOf(second, x, y)}" style="stroke:${accent(o.secondAccent)}"/>`
+        : "";
+      const drawStyle = `stroke:${accent(o.accent)}`;
+
+      body = `
+        ${ghosts}
+        ${fill}
+        <path class="plot-target" d="${pathOf(targetPts, x, y)}"/>
+        <g class="plot-reveal${animate ? " anim" : ""}">
+          ${secondLine}
+          <path class="plot-curve" d="${pathOf(primary, x, y)}" style="${drawStyle}"/>
+        </g>`;
+    }
 
     return `
       <svg class="plot" viewBox="0 0 ${width} ${height}" role="img" aria-label="${o.aria || "Respuesta en frecuencia frente al target"}">
         <defs><clipPath id="${uid}"><rect x="${pad.l}" y="${pad.t}" width="${width - pad.l - pad.r}" height="${height - pad.t - pad.b}"/></clipPath></defs>
         <g class="plot-grid">${grid}</g>
         ${ticks}
-        <g clip-path="url(#${uid})">
-          ${ghosts}
-          ${fill}
-          <path class="plot-target" d="${pathOf(targetPts, x, y)}"/>
-          <g class="plot-reveal${animate ? " anim" : ""}">
-            ${secondLine}
-            <path class="plot-curve" d="${pathOf(primary, x, y)}" style="${drawStyle}"/>
-          </g>
-        </g>
-        <g class="plot-cross" opacity="0" aria-hidden="true">
+        <g clip-path="url(#${uid})">${body}</g>
+        ${o.interactive ? `<g class="plot-cross" opacity="0" aria-hidden="true">
           <line y1="${pad.t}" y2="${height - pad.b}"/>
           <circle class="dot-primary" r="4" fill="${accent(o.accent)}"/>
           <circle class="dot-target" r="3" fill="var(--target)"/>
-        </g>
+        </g>` : ""}
         ${o.interactive ? `<rect class="plot-hit" x="${pad.l}" y="${pad.t}" width="${width - pad.l - pad.r}" height="${height - pad.t - pad.b}" fill="transparent"/>` : ""}
       </svg>`;
   }
 
   function plotHTML(o) {
-    return `<div class="plot-wrap">${plotSVG(o)}<div class="plot-readout" aria-hidden="true">${o.hint || hintText()}</div></div>`;
+    return `<div class="plot-wrap">${plotSVG(o)}<p class="plot-readout" aria-hidden="true">${o.hint || hintText()}</p></div>`;
   }
 
   function wirePlot(wrap, o) {
@@ -255,7 +263,7 @@
         </span>
         <span class="row-spark" aria-hidden="true">${sparkSVG(item, target)}</span>
         <span class="row-rms mono">${rms}</span>
-        <span class="row-arrow" aria-hidden="true">→</span>
+        <span class="row-arrow" aria-hidden="true">↗</span>
       </button>`;
   }
 
@@ -324,10 +332,13 @@
     stage.style.setProperty("--accent", accent(item.accent));
     stage.innerHTML = `
       <div class="stage-head">
-        <p class="eyebrow"><span class="stage-dot" aria-hidden="true"></span>Pieza ${pad2(idx + 1)} / ${pad2(list.length)} · ${GROUP_META[item.group].label}</p>
         <h2 class="stage-title">${item.name}</h2>
         <p class="stage-brand">${item.brand}</p>
         <p class="stage-sig">${item.signature}</p>
+      </div>
+      <div class="stage-meta">
+        <span class="mono">${pad2(idx + 1)} / ${pad2(list.length)}</span>
+        <span>${GROUP_META[item.group].label} · ${GROUP_META[item.group].note}</span>
       </div>
       <div class="stage-plot"></div>
       <dl class="stage-metrics">
@@ -338,7 +349,7 @@
       </dl>
       <div class="stage-actions">
         ${targetControl(item)}
-        <button class="btn-open" type="button" data-open="${item.id}">Abrir ficha <span aria-hidden="true">→</span></button>
+        <button class="btn-open" type="button" data-open="${item.id}">Abrir ficha <span aria-hidden="true">↗</span></button>
       </div>`;
     stage.dataset.id = item.id;
 
@@ -403,9 +414,9 @@
     const m = metricsFor(model, target);
     return `
       <aside class="meta" style="--accent:var(--c-${item.accent})">
-        <p class="eyebrow">Pieza ${pad2(idx + 1)} / ${pad2(list.length)} · ${GROUP_META[item.group].label}</p>
         <h2 id="sala-title">${item.name}</h2>
         <p class="meta-brand">${item.brand}</p>
+        <p class="meta-index mono">${pad2(idx + 1)} / ${pad2(list.length)} · ${GROUP_META[item.group].label}</p>
         ${item.aka ? `<p class="meta-aka">${item.aka}</p>` : ""}
         <p class="meta-sig">${item.signature}</p>
         <p class="meta-text">${item.text}</p>
@@ -439,18 +450,15 @@
       </div>`;
   }
 
-  function dialogTargetControl(item) {
+  function dialogTargetSeg(item) {
     if (item.group !== "in-ear") {
-      return `<div class="control"><span class="control-label">Referencia</span><span class="chart-norm">${targetFor(item).label}</span></div>`;
+      return `<span class="chart-norm">${targetFor(item).label}</span>`;
     }
     const key = targetKeyFor(item);
     return `
-      <div class="control">
-        <span class="control-label">Referencia</span>
-        <div class="seg" role="group" aria-label="Curva de referencia">
-          ${["harman-ie", "super22"].map((k) => `
-            <button type="button" data-target="${k}" aria-pressed="${key === k}">${curves.targets[k].label}</button>`).join("")}
-        </div>
+      <div class="seg" role="group" aria-label="Curva de referencia">
+        ${["harman-ie", "super22"].map((k) => `
+          <button type="button" data-target="${k}" aria-pressed="${key === k}">${curves.targets[k].label}</button>`).join("")}
       </div>`;
   }
 
@@ -466,13 +474,13 @@
     body.innerHTML = `
       <div class="chart-block">
         <div class="chart-head">
-          <div>
-            <p class="eyebrow">Respuesta en frecuencia</p>
-            <p class="chart-sub mono">${delta ? "Desvío frente al target" : "1 kHz = 0 dB"} · 1/12 oct.</p>
-          </div>
           <div class="seg" role="group" aria-label="Vista del gráfico">
             <button type="button" data-mode="curve" aria-pressed="${!delta}">Curva</button>
             <button type="button" data-mode="delta" aria-pressed="${delta}">Desvío</button>
+          </div>
+          <div class="chart-ref">
+            <span class="control-label">Referencia</span>
+            ${dialogTargetSeg(item)}
           </div>
         </div>
         <div class="plot-mount" id="detail-plot"></div>
@@ -481,18 +489,16 @@
             <span><i style="border-top-color:${accent(item.accent)}"></i>${item.name}</span>
             ${secondItem ? `<span class="second"><i style="border-top-color:${accent(secondItem.accent)}"></i>${secondItem.name}</span>` : ""}
             <span class="dashed"><i></i>${delta ? "0 dB" : target.label}</span>
+            <span class="legend-note mono">${delta ? "Desvío" : "1 kHz = 0 dB"} · 1/12 oct.</span>
           </div>
-          <div class="controls">
-            ${dialogTargetControl(item)}
-            ${compareChips(item)}
-          </div>
+          ${compareChips(item)}
         </div>
       </div>
       ${metaHTML(item, model, target, idx, list)}`;
 
     const holder = body.querySelector("#detail-plot");
     const width = holder.clientWidth;
-    const height = Math.round(clamp(width * 0.46, 230, 420));
+    const height = Math.round(clamp(width * 0.56, 260, 470));
     const plotOpts = {
       model,
       target,
@@ -570,6 +576,27 @@
     const i = list.findIndex((x) => x.id === item.id);
     const next = list[(i + dir + list.length) % list.length];
     open(next.id, true);
+  }
+
+  /* ————— fingerprint ————— */
+
+  function renderFingerprint() {
+    const holder = $("#fingerprint");
+    if (!holder || !collection) return;
+    const width = holder.clientWidth;
+    if (width < 120) return;
+    const height = Math.round(clamp(width * 0.46, 200, 340));
+    holder.innerHTML = plotSVG({
+      fingerprint: true,
+      curves: collection.items.map((item) => ({
+        points: modelOf(item).points,
+        accent: item.accent,
+      })),
+      width,
+      height,
+      axes: true,
+      aria: "Las diez curvas de la colección, normalizadas a 1 kHz",
+    });
   }
 
   /* ————— diagram ————— */
@@ -650,6 +677,7 @@
         if (item) renderSala(item, { resetScroll: false });
       }
       renderDiagram();
+      renderFingerprint();
     }, 180);
   });
 
@@ -664,7 +692,7 @@
   /* ————— boot ————— */
 
   async function boot() {
-    const v = "20261128";
+    const v = "20261128b";
     const [c, d] = await Promise.all([
       fetch(`data/collection.json?v=${v}`).then((r) => {
         if (!r.ok) throw new Error("collection " + r.status);
@@ -682,6 +710,7 @@
 
     const first = groups.get("in-ear")[0];
     setActive(first.id, true);
+    renderFingerprint();
     renderDiagram();
     applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
 

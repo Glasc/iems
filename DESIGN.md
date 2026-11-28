@@ -34,106 +34,110 @@ colors:
   signal-magenta-night: "#ce5d97"
 typography:
   display:
-    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
-    fontSize: "clamp(2.65rem, 5.6vw, 4.9rem)"
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "clamp(2.6rem, 4vw, 3.75rem)"
     fontWeight: 600
-    lineHeight: 0.94
-    letterSpacing: "-0.045em"
+    lineHeight: 0.95
+    letterSpacing: "-0.04em"
   title:
-    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
-    fontSize: "clamp(1.7rem, 2.6vw, 2.35rem)"
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "clamp(1.9rem, 2.8vw, 2.55rem)"
     fontWeight: 600
     lineHeight: 0.98
     letterSpacing: "-0.035em"
   section:
-    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
-    fontSize: "clamp(2rem, 4vw, 3.1rem)"
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "clamp(2rem, 3.5vw, 2.85rem)"
     fontWeight: 600
     lineHeight: 0.98
     letterSpacing: "-0.04em"
   meta-title:
-    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
+    fontFamily: "Archivo, system-ui, sans-serif"
     fontSize: "clamp(2.1rem, 3.4vw, 3rem)"
     fontWeight: 600
     lineHeight: 0.96
     letterSpacing: "-0.04em"
   lead:
-    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
-    fontSize: "clamp(0.98rem, 1.2vw, 1.08rem)"
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "clamp(0.98rem, 1.15vw, 1.06rem)"
     fontWeight: 400
     lineHeight: 1.6
     letterSpacing: "normal"
   group:
-    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
-    fontSize: "1.05rem"
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "16px"
     fontWeight: 600
     lineHeight: 1.4
     letterSpacing: "-0.015em"
   row-model:
-    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
+    fontFamily: "Archivo, system-ui, sans-serif"
     fontSize: "15px"
     fontWeight: 600
     lineHeight: 1.4
     letterSpacing: "-0.015em"
   row-model-mobile:
-    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
+    fontFamily: "Archivo, system-ui, sans-serif"
     fontSize: "14px"
     fontWeight: 600
     lineHeight: 1.4
     letterSpacing: "-0.015em"
+  body:
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "16px"
+    fontWeight: 400
+    lineHeight: 1.5
+    letterSpacing: "normal"
   mobile-body:
-    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
+    fontFamily: "Archivo, system-ui, sans-serif"
     fontSize: "15.5px"
     fontWeight: 400
     lineHeight: 1.5
     letterSpacing: "normal"
   meta-copy:
-    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
-    fontSize: "0.93rem"
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "0.95rem"
     fontWeight: 400
     lineHeight: 1.65
     letterSpacing: "normal"
   section-copy:
-    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
-    fontSize: "0.94rem"
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "0.95rem"
     fontWeight: 400
     lineHeight: 1.6
     letterSpacing: "normal"
   step:
-    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
-    fontSize: "0.875rem"
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "0.89rem"
     fontWeight: 400
-    lineHeight: 1.55
+    lineHeight: 1.6
     letterSpacing: "normal"
-  small:
-    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
-    fontSize: "12px"
+  label:
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "11.5px"
     fontWeight: 500
     lineHeight: 1.4
-    letterSpacing: "normal"
-  body:
-    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
-    fontSize: "16px"
+    letterSpacing: "0.05em"
+  small:
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "12px"
     fontWeight: 400
     lineHeight: 1.5
     letterSpacing: "normal"
-  label:
-    fontFamily: "Spline Sans Mono, ui-monospace, monospace"
-    fontSize: "11px"
-    fontWeight: 500
-    lineHeight: 1.4
-    letterSpacing: "0.1em"
   data:
     fontFamily: "Spline Sans Mono, ui-monospace, monospace"
     fontSize: "13px"
-    fontWeight: 500
+    fontWeight: 400
+    lineHeight: 1.4
+    letterSpacing: "normal"
+  micro:
+    fontFamily: "Spline Sans Mono, ui-monospace, monospace"
+    fontSize: "11px"
+    fontWeight: 400
     lineHeight: 1.4
     letterSpacing: "normal"
 rounded:
   xs: "2px"
   sm: "3px"
-  md: "4px"
-  lg: "6px"
 spacing:
   xs: "4px"
   sm: "8px"
@@ -151,49 +155,50 @@ components:
     backgroundColor: "{colors.paper-deep}"
     textColor: "{colors.ink}"
   stage:
-    backgroundColor: "{colors.paper-deep}"
+    backgroundColor: "transparent"
     textColor: "{colors.ink}"
-    rounded: "{rounded.lg}"
-    padding: "28px"
+    borderTop: "1px solid {colors.ink}"
+    rounded: "0"
+    padding: "12px 0 0"
   segment-on:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.paper}"
     rounded: "{rounded.xs}"
-    padding: "5px 9px"
+    padding: "4px 10px"
   chip-on:
     backgroundColor: "{colors.paper-mid}"
     textColor: "{colors.ink}"
     rounded: "{rounded.sm}"
-    padding: "4px 7px"
+    padding: "4px 8px"
   button-primary:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.paper}"
     rounded: "{rounded.sm}"
-    padding: "8px 11px"
+    padding: "7px 11px"
   theme-toggle:
     backgroundColor: "transparent"
     textColor: "{colors.ink}"
-    rounded: "{rounded.md}"
-    size: "32px"
-    height: "32px"
-    width: "32px"
+    rounded: "{rounded.sm}"
+    size: "30px"
+    height: "30px"
+    width: "30px"
 ---
 
 # DESIGN.md — "El banco de pruebas"
 
 ## Overview
 
-The page is a measurement bench, not a gallery. The interface is paper and ink, the curves are the colour, and every display decision serves one job: making a measured frequency response readable next to a reference.
+The page is a measurement sheet, not a gallery. Paper, ink, and ten measured curves; no product photography, no decorative plates, no marketing chrome. Every element earns its place by making a response curve easier to read.
 
-The mechanism is the **live index**: ten rows on the left, one large plot on the right. Hovering or focusing a row repaints the plot with that piece against its target. The plot is the hero; there is no decorative illustration layer.
+The first viewport states the collection as data: a masthead on the left, and on the right the **fingerprint** — all ten curves overlaid, each in its own signal colour. The atlas follows: ten index rows on the left, one unboxed live plot on the right. Hovering a row repaints the plot. Opening a ficha gives the curve full width, its deviation from the target, and the words that describe it.
 
-The world borrows from plotter printouts, service manuals and lab notebooks — hairlines, tabular numerals, generous negative space, no gloss. Flexoki supplies the paper, the ink and eight signal colours. Dark mode is a working mode for listening at night, not a inverted filter: the same hierarchy, different ground.
+The world borrows from plotter printouts, service manuals, and lab notebooks: hairline rules, tabular numerals, no cards, no shadows, no gloss. Flexoki supplies the paper, the ink and eight signal colours. Dark mode is a working mode for listening at night, not an inverted filter: same hierarchy, different ground.
 
 ## Colors
 
-Flexoki is the only palette. Light: `paper #f2f0e5`, panels `paper-deep #e6e4d9`, ink `#100f0f`, secondary `ink-soft #5f5e59` (≥5:1 on paper and on panels), muted `ink-mute #b7b5ac` for non-text only. Dark: `night #100f0f`, panels `night-panel #1c1b1a`, raised `night-raised #282726`, text `night-ink #cecdc3`, secondary `night-soft #878580`, muted `night-mute #575653`.
+Flexoki only. Light: `paper #f2f0e5`, row highlight `paper-deep #e6e4d9`, ink `#100f0f`, secondary `ink-soft #5f5e59`, muted `ink-mute #b7b5ac` for non-text only. Dark: `night #100f0f`, raised `night-panel #1c1b1a`, line `night-line #343331`, text `night-ink #cecdc3`, secondary `night-soft #878580`, muted `night-mute #575653`.
 
-Each piece owns one Flexoki signal colour (`red`, `orange`, `yellow`, `green`, `cyan`, `blue`, `purple`, `magenta`), mapped to the 600 value in light and the 400 value in dark. The accent is used for the piece's sparkline, its curve, its dot, its active row rule and its deviation bars. Never for body text: orange and yellow do not meet text contrast on paper.
+Each piece owns one Flexoki signal colour (`red`, `orange`, `yellow`, `green`, `cyan`, `blue`, `purple`, `magenta`), mapped to the 600 value in light and the 400 value in dark. The accent is used for the piece's sparkline, its curve, its dot, its deviation bars and its fingerprint line. Never for body text: orange and yellow do not meet text contrast on paper.
 
 The target is always neutral and dashed. The comparator is the second piece's own accent. The deviation area is the primary accent at 20% fill. Semantic colour is not used for "good" or "bad": a deviation is information, not a verdict.
 
@@ -203,57 +208,60 @@ Theme: system default, persisted in `localStorage` as `iems-theme`, applied befo
 
 Two self-hosted variable faces:
 
-- **Hanken Grotesk** 400–700 for display, titles and body. Display is 600, tight (−0.045em), 0.94 line-height. The second line of the hero is `ink-soft`, not a second colour.
-- **Spline Sans Mono** 400–500 for every number, unit, eyebrow, label, axis tick and source. `font-variant-numeric: tabular-nums`.
+- **Archivo** 100–900 (width 62–125) for display, titles, body and every UI label. Display is 600 at 94–96% width, tight (−0.04em), 0.95 line-height. The width axis is what keeps the display from reading like a default grotesque.
+- **Spline Sans Mono** 400–500 for measured data only: axis ticks, Hz/dB readouts, RMS, band values, fingerprint and sparkline numbers. `font-variant-numeric: tabular-nums`.
 
-The micro-label floor is 11px. Labels are uppercase mono at 11px with 0.08–0.12em tracking. Body is 16px on desktop, 15.5px under 640. The ficha paragraph is 0.93rem/1.65. No italic, no faux bold, no third face.
+Mono is not a costume for "technical". Navigation, buttons, group names, table labels and body copy are set in Archivo. The micro-label floor is 11px; the mono value floor is 11px. Body is 16px on desktop, 15.5px under 640. The ficha paragraph is 0.95rem/1.65. No italic, no faux bold, no third face.
 
 ## Layout
 
-Topbar 56px sticky, solid paper, hairline bottom. Intro: one column, max 1440px, title, one paragraph, one cue. No stat row.
+Topbar 56px sticky, solid paper, hairline bottom. Intro is a 6.2/5.8 split: headline, lede and a one-line fact strip on the left; the ten-curve fingerprint on the right, anchored by a 1px ink rule. No eyebrow, no kicker, no scroll cue.
 
-Atlas: 5/7 split, gap 28–64px. Left: index header, group headings, ten 64px rows. Right: a sticky stage panel at `top: 76px`; the stage is the plot, the piece's headline, four band metrics, a target segment and one primary action.
+Atlas: 5/7 split, gap 28–64px. Left: the table header, group headings, ten 64px rows. Right: a sticky stage at `top: 76px`. The stage is unboxed — a 1px ink rule, the piece name, brand, signature, a metadata strip, the plot, four band values and one action row.
 
-Row anatomy: number, accent dot, brand + model, 88×28 sparkline, RMS, arrow. The active row gets a `paper-deep` background and a 2px inset accent rule. Whole row is a button.
+Ficha: full-screen `<dialog>`. Bar 56px sticky with back, previous/next and close. Body 1.45/0.72 split: chart left, meta rail right. The chart is unboxed; its controls are the mode segment and the target segment in the header, the legend and comparator below. Meta is sticky at 76px. At ≤980px the meta drops below the chart; at ≤980px the stage is hidden and rows carry the sparkline. Breakpoints: 1100 (row density), 980 (stack), 640 (labels, chips, bands, protocol).
 
-Ficha: full-screen `<dialog>`. Bar 56px sticky with back, previous/next and close. Body 1.45/0.72 split: chart left in a panel, meta rail right. Meta is sticky at 76px. At ≤980px the meta drops below the chart; at ≤980px the stage is hidden and rows carry the sparkline. Breakpoints: 1100 (row density), 980 (stack), 640 (bar labels, chips, bands, protocol).
-
-Protocol: one section head, four numbered steps in a 4/2/1 grid, then one wide example plot with a caption. The example is a real curve, not a drawing.
+Protocol: one section head (heading left, note right), four numbered steps in a 2×2 manual grid, then one wide example plot with a caption. The example is a real curve, not a drawing.
 
 ## Elevation & Depth
 
-The system is flat. Depth comes from tonal panels (`paper-deep`/`night-panel`), 1px hairlines and one border radius step. No box-shadows, no glass, no gradients, no glow. The single exception is the dialog backdrop, which is the ink at 45% behind a full-screen surface.
+The system is flat. Depth comes from tonal row highlights (`paper-deep`/`night-panel`), 1px hairlines and the ink rule that frames a plot. No box-shadows, no glass, no gradients, no glow, no rounded dashboard cards. The single exception is the dialog backdrop, which is the ink at 45% behind a full-screen surface.
 
 ## Shapes
 
-Radii: 2px for plot dots and inset details, 3px for buttons and chips, 4px for segmented controls and the theme button, 6px for plot panels and the stage. Borders are always 1px. Circles are reserved for the accent dot, the data markers and the theme glyphs. Chips are rectangles, not pills.
+Radii: 2px for plot dots and segment buttons, 3px for buttons and chips. Plot panels, the stage and the ficha chart are square-cornered and unboxed. Borders are always 1px. Circles are reserved for the accent dot, the data markers and the theme glyphs. Chips are rectangles, not pills.
 
 ## Components
 
-**Row** — full-width button; 64px; grid `28 8 1fr 88 44 14`; hairline top; no radius. Hover/focus/active share the panel background and accent rule. The sparkline is decorative and `aria-hidden`; the accessible name is the piece.
+**Row** — full-width button; 64px; grid `28 8 1fr 88 44 14`; hairline top; no radius. Hover and active share `paper-deep`; the active row's number, RMS and arrow go to full ink and the dot grows. No coloured left bar. The sparkline is decorative and `aria-hidden`; the accessible name is the piece.
 
-**Stage** — tonal panel with the piece's eyebrow (accent dot + "Pieza 01 / 08 · In-ear"), title, brand, signature, plot, four band metrics, target segment and "Abrir ficha". Sticky only on desktop.
+**Stage** — unboxed. Top ink rule, 12px inset, piece title, brand, signature, then a metadata strip (`01 / 08` left, group and rig right) between two hairlines. Plot on paper, readout line below it, four band values, target segment and "Abrir ficha".
 
-**Plot** — one shared SVG engine at three densities: 88×28 sparkline (auto Y, no axes), stage (~690×350), ficha (~780×360, up to 420). Axes: 20 Hz–20 kHz log, y −15…+12 dB (curve) or −12…+12 dB (deviation). Grid 10% ink; zero 28%; target dashed 52%. Ghost curves are the rest of the group at 30% muted, hidden in deviation mode.
+**Fingerprint** — ten curves overlaid on one shared plot, each in its signal accent, 1.5px, 78% opacity. No target, no fill: it is the collection's shape, not a verdict. Caption states the normalization.
 
-**Segmented control** — 2px track, 1px border, active segment is ink on paper (or paper on ink in dark), 11px mono uppercase.
+**Plot** — one shared SVG engine at four densities: 88×28 sparkline (auto Y, no axes), fingerprint (~700×300), stage (~770×350), ficha (~780×440). Axes: 20 Hz–20 kHz log, y −15…+12 dB (curve) or −12…+12 dB (deviation). Grid 10% ink; zero 28%; target dashed 52%. Ghost curves are the rest of the group at 30% muted, hidden in deviation mode.
 
-**Chip** — 3px rectangle, 1px hairline, 5px accent dot, 11px mono. Active: ink border and raised panel. Chips wrap; never truncate a piece name.
+**Segmented control** — 2px track, 1px border, active segment is ink on paper (or paper on ink in dark), 12px sans. Used for Curva/Desvío and the target.
 
-**Primary action** — "Abrir ficha": ink fill, paper text, 3px radius, 11px mono uppercase. Hover inverts to outline.
+**Chip** — 3px rectangle, 1px hairline, 5px accent dot, 12px sans. Active: ink border and raised panel. Chips wrap; never truncate a piece name.
 
-**Ficha meta** — eyebrow, 3rem title, brand, aka, signature, 0.93rem paragraph, 4-row facts table, three diverging band bars + RMS, source link. All numbers mono.
+**Primary action** — "Abrir ficha ↗": ink fill, paper text, 3px radius, 12.5px sans 600. Hover inverts to outline.
 
-**Theme toggle** — 32px square, 1px hairline, moon in light / sun in dark. `aria-pressed` reflects dark mode.
+**Ficha meta** — piece title, brand, index line, aka, signature, paragraph, 4-row facts table, three diverging band bars + RMS, source link. Labels are sans; values are sans, numbers mono.
+
+**Theme toggle** — 30px square, 1px hairline, moon in light / sun in dark. `aria-pressed` reflects dark mode.
 
 ## Do's and Don'ts
 
-- **Do** keep the curve visible at every size; the sparkline is the row's identity.
+- **Do** keep the curve visible at every size; the sparkline is the row's identity and the fingerprint is the page's.
 - **Do** keep the target dashed and neutral; the comparator always carries its own accent.
 - **Do** state the source, the rig and the target on the ficha.
 - **Do** keep over-ear and in-ear targets separate; over-ear never appears in the in-ear comparator.
+- **Do** set labels in Archivo and reserve the mono face for measurements.
+- **Do** frame plots with a single ink rule; let the grid carry the rest.
 - **Don't** reintroduce watercolour washes, constellation linework, serif display faces or drifting blooms.
 - **Don't** put an accent colour in body copy, especially yellow or orange on paper.
-- **Don't** hide the measured curve behind a decorative plate, a card shadow or a gradient.
+- **Don't** hide the measured curve behind a card, a 6px panel, a shadow or a gradient.
+- **Don't** add an eyebrow or kicker above a heading; the heading carries its own weight.
 - **Don't** use colour to imply a deviation is good or bad.
-- **Don't** drop functional text below 11px or numbers below 10.5px.
+- **Don't** drop functional text below 11px.

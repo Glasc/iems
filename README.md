@@ -4,6 +4,7 @@ Sitio estático de una página: un banco de pruebas para diez IEM y auriculares.
 
 ## Qué hay
 
+- **Portada**: las diez curvas superpuestas, cada una en su color, como huella de la colección.
 - **Atlas**: las diez piezas en una lista comparativa (sparkline + RMS) y una gráfica grande que sigue la pieza activa.
 - **Ficha**: gráfica interactiva, vista **Curva / Desvío**, selector de target (Harman IE 2019 / Super 22 en in-ear), comparador A/B por chips y lectura de Hz/dB con el cursor.
 - **Protocolo**: normalización, suavizado, referencias y desvío, con un ejemplo real.
@@ -17,7 +18,7 @@ Sin build, sin dependencias, sin analítica.
 - `data/curves.json` — curvas normalizadas a 1 kHz, suavizadas a 1/12 de octava (200 puntos, 20 Hz–20 kHz) y targets.
 - `data/collection.json` — fichas, textos, acentos y procedencia de cada medición.
 - `scripts/fetch-data.mjs` — reconstruye `data/curves.json` desde Squiglink, AutoEQ (oratory1990) y Rtings.
-- `scripts/_fonts.mjs` — descarga las fuentes variables (Hanken Grotesk y Spline Sans Mono, OFL) desde Google Fonts.
+- `scripts/_fonts.mjs` — descarga las fuentes variables (Archivo y Spline Sans Mono, OFL) desde Google Fonts.
 
 ## Datos
 
@@ -42,4 +43,4 @@ npx serve .                   # o cualquier servidor estático
 
 ## Créditos
 
-Mediciones: sus autores (ver cada ficha). Targets: Harman IE 2019 y Harman OE 2018. Paleta: [Flexoki](https://stephango.com/flexoki). Fuentes: Hanken Grotesk y Spline Sans Mono (SIL Open Font License).
+Mediciones: sus autores (ver cada ficha). Targets: Harman IE 2019 y Harman OE 2018. Paleta: [Flexoki](https://stephango.com/flexoki). Fuentes: Archivo y Spline Sans Mono (SIL Open Font License).

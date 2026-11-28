@@ -28,9 +28,9 @@
   })();
 </script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="assets/fonts/hanken-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/spline-sans-mono-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=20261128">
+<link rel="stylesheet" href="styles.css?v=20261128b">
 </head>
 <body>
 <a class="skip" href="#coleccion">Saltar a la colección</a>
@@ -49,15 +49,23 @@
 
 <main id="top">
   <section class="intro" aria-labelledby="intro-title">
-    <p class="eyebrow">César Funes · colección 2026</p>
-    <h1 id="intro-title">Diez curvas.<br><span>Diez formas de escuchar.</span></h1>
-    <p class="lede">La misma prueba para todos: respuesta en frecuencia medida contra Harman. Sin ranking y sin adjetivos de folleto. La línea sólida es el auricular; la punteada, la referencia. Todo lo demás es lo que se ve.</p>
-    <a class="cue" href="#coleccion">Bajar a la colección <span aria-hidden="true">↓</span></a>
+    <div class="intro-copy">
+      <h1 id="intro-title">Diez curvas.<br>Diez formas de escuchar.</h1>
+      <p class="lede">La misma prueba para todos: respuesta en frecuencia medida contra Harman. Sin ranking y sin adjetivos de folleto. La línea sólida es el auricular; la punteada, la referencia. Todo lo demás es lo que se ve.</p>
+      <p class="intro-meta mono"><span>10 piezas · 8 in-ear / 2 over-ear</span><span>Harman IE 2019 / OE 2018</span></p>
+    </div>
+    <figure class="fingerprint">
+      <div id="fingerprint" class="fingerprint-plot"></div>
+      <figcaption>
+        <span>Las diez curvas, superpuestas.</span>
+        <span class="mono">1 kHz = 0 dB · 1/12 oct.</span>
+      </figcaption>
+    </figure>
   </section>
 
   <section class="atlas" id="coleccion" aria-label="Colección de IEMs y auriculares">
     <div class="index">
-      <div class="index-head mono" aria-hidden="true">
+      <div class="index-head" aria-hidden="true">
         <span>N°</span><span></span><span>Pieza</span><span>Curva</span><span>RMS</span><span></span>
       </div>
       <div id="index-in-ear"></div>
@@ -70,38 +78,45 @@
 
   <section class="protocol" id="metodo" aria-labelledby="protocolo-title">
     <div class="section-head">
-      <p class="eyebrow">Protocolo</p>
       <h2 id="protocolo-title">Cómo leer las curvas</h2>
       <p>Una medición no dice si algo suena “bien”. Dice cuánto se aparta de una referencia y en qué zona. Aquí está el método, en cuatro pasos.</p>
     </div>
 
-    <div class="protocol-grid">
-      <article class="step">
-        <p class="step-num mono">01</p>
-        <h3>Normalización</h3>
-        <p>Todo se ancla a 1&nbsp;kHz: ese punto es el cero de la curva y del target. Así se comparan formas, no volúmenes.</p>
-      </article>
-      <article class="step">
-        <p class="step-num mono">02</p>
-        <h3>Suavizado</h3>
-        <p>1/12 de octava, 200 puntos logarítmicos de 20&nbsp;Hz a 20&nbsp;kHz. Se conserva la tendencia y se calman los picos estrechos de resonancia.</p>
-      </article>
-      <article class="step">
-        <p class="step-num mono">03</p>
-        <h3>Referencias</h3>
-        <p>In-ear: Harman IE 2019, con Super 22 como alternativa. Over-ear: Harman OE 2018 en su propio rig. Nunca se mezclan.</p>
-      </article>
-      <article class="step">
-        <p class="step-num mono">04</p>
-        <h3>Desvío</h3>
-        <p>RMS entre 100&nbsp;Hz y 10&nbsp;kHz. Resume cuánto se aparta una pieza del target, sin dictaminar si eso es bueno o malo.</p>
-      </article>
-    </div>
+    <ol class="steps">
+      <li>
+        <span class="step-num mono">01</span>
+        <div class="step-body">
+          <h3>Normalización</h3>
+          <p>Todo se ancla a 1&nbsp;kHz: ese punto es el cero de la curva y del target. Así se comparan formas, no volúmenes.</p>
+        </div>
+      </li>
+      <li>
+        <span class="step-num mono">02</span>
+        <div class="step-body">
+          <h3>Suavizado</h3>
+          <p>1/12 de octava, 200 puntos logarítmicos de 20&nbsp;Hz a 20&nbsp;kHz. Se conserva la tendencia y se calman los picos estrechos de resonancia.</p>
+        </div>
+      </li>
+      <li>
+        <span class="step-num mono">03</span>
+        <div class="step-body">
+          <h3>Referencias</h3>
+          <p>In-ear: Harman IE 2019, con Super 22 como alternativa. Over-ear: Harman OE 2018 en su propio rig. Nunca se mezclan.</p>
+        </div>
+      </li>
+      <li>
+        <span class="step-num mono">04</span>
+        <div class="step-body">
+          <h3>Desvío</h3>
+          <p>RMS entre 100&nbsp;Hz y 10&nbsp;kHz. Resume cuánto se aparta una pieza del target, sin dictaminar si eso es bueno o malo.</p>
+        </div>
+      </li>
+    </ol>
 
     <figure class="diagram">
       <div id="diagram" class="diagram-plot"></div>
       <figcaption>
-        <span class="mono">Ejemplo real · Kiwi Ears Cadenza II</span>
+        <span>Ejemplo real · Kiwi Ears Cadenza II</span>
         <span class="diagram-legend">
           <span><i class="solid"></i>medida</span>
           <span><i class="dashed"></i>target</span>
@@ -144,6 +159,6 @@
 </dialog>
 
 <noscript><p class="noscript">Esta página dibuja las curvas con JavaScript. Actívalo para ver la colección completa.</p></noscript>
-<script src="app.js?v=20261128"></script>
+<script src="app.js?v=20261128b"></script>
 </body>
 </html>
